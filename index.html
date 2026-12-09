@@ -1348,6 +1348,14 @@
       color: var(--text-sub);
     }
 
+    .status-text--error {
+      color: var(--danger);
+    }
+
+    .status-text--success {
+      color: var(--success);
+    }
+
     /* Quick Progress Modal */
     .quick-bar-stage {
       display: flex;
@@ -1677,7 +1685,7 @@
         <div class="panel-box panel-box--sky">
           <div class="panel-head">
             <span class="panel-title">書籍検索で自動入力</span>
-            <span class="panel-tag">国会図書館 + openBD</span>
+            <span class="panel-tag">Google Books + openBD</span>
           </div>
           <div class="search-row">
             <input id="bookSearchQuery" type="text" placeholder="タイトル・著者・ISBNを入力" class="field-input" />
@@ -1836,7 +1844,11 @@
 
           <div>
             <label for="geminiApiKeyInput" class="field-label">Gemini APIキー（スクショAI入力用）</label>
-            <input id="geminiApiKeyInput" type="password" placeholder="AIza..." class="field-input" />
+            <div class="search-row">
+              <input id="geminiApiKeyInput" type="password" placeholder="AIza..." class="field-input" />
+              <button id="testGeminiKeyBtn" type="button" class="pill-btn pill-btn--black" style="height:42px;border-radius:13px;padding:0 14px;flex-shrink:0;">接続テスト</button>
+            </div>
+            <p id="geminiTestStatus" class="status-text is-hidden" style="margin-top:6px;"></p>
           </div>
 
           <button type="submit" class="primary-btn">設定を保存</button>
@@ -2628,6 +2640,9 @@
         document.getElementById('geminiApiKeyInput').value = settings.geminiApiKey || '';
         document.getElementById('prefSearchResults').classList.add('is-hidden');
         document.getElementById('prefSearchStatus').classList.add('is-hidden');
+        const geminiStatusEl = document.getElementById('geminiTestStatus');
+        geminiStatusEl.classList.add('is-hidden');
+        geminiStatusEl.classList.remove('status-text--error', 'status-text--success');
         document.getElementById('settingsModal').classList.add('is-open');
       }
 
@@ -2709,18 +2724,37 @@
       }
 
       // =========================================================
-      // 7. Book Search APIs (NDL + openBD + Google Books Fallback)
+      // 7. Book Search APIs (Google Books + openBD with Timeout)
       // =========================================================
+      async function fetchWithTimeout(url, options, timeoutMs) {
+        const controller = new AbortController();
+        const limit = timeoutMs || 8000;
+        const timer = setTimeout(function () {
+          controller.abort();
+        }, limit);
+        try {
+          const opts = Object.assign({}, options || {}, { signal: controller.signal });
+          return await fetch(url, opts);
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
       async function fetchOpenBdMetadata(isbnList) {
         const map = {};
         if (!isbnList || isbnList.length === 0) return map;
         try {
-          const res = await fetch('https://api.openbd.jp/v1/get?isbn=' + encodeURIComponent(isbnList.join(',')));
+          const res = await fetchWithTimeout(
+            'https://api.openbd.jp/v1/get?isbn=' + encodeURIComponent(isbnList.join(',')),
+            {},
+            8000
+          );
           if (!res.ok) return map;
           const data = await res.json();
           (data || []).forEach(function (item) {
             if (!item || !item.summary) return;
             const isbn = normalizeIsbn(item.summary.isbn);
+            if (!isbn) return;
             let price = 0;
             try {
               const supply = item.onix && item.onix.ProductSupply && item.onix.ProductSupply.SupplyDetail;
@@ -2734,6 +2768,7 @@
             map[isbn] = {
               title: item.summary.title || '',
               author: item.summary.author || '',
+              publisher: item.summary.publisher || '',
               cover: item.summary.cover || '',
               price: price
             };
@@ -2744,138 +2779,121 @@
         return map;
       }
 
-      async function searchNdlBooks(query) {
-        const url = 'https://ndlsearch.ndl.go.jp/api/opensearch?cnt=6&any=' + encodeURIComponent(query);
-        const res = await fetch(url);
-        if (!res.ok) throw new Error('NDL error');
-        const text = await res.text();
-        const doc = new DOMParser().parseFromString(text, 'application/xml');
-        const items = Array.from(doc.querySelectorAll('item'));
-        const parsed = items.map(function (item) {
-          const titleEl = item.querySelector('title');
-          const authorEl = item.querySelector('author');
-          const extentEl = item.getElementsByTagName('dc:extent')[0];
-          const identifiers = Array.from(item.getElementsByTagName('dc:identifier'));
-          let isbn13 = '';
-          identifiers.forEach(function (idEl) {
-            const val = normalizeIsbn(idEl.textContent);
-            if (val.length === 13 && !isbn13) isbn13 = val;
-          });
-          const extent = extentEl ? extentEl.textContent : '';
-          return {
-            title: titleEl ? titleEl.textContent.trim() : '',
-            author: authorEl ? authorEl.textContent.trim() : '',
-            isbn: isbn13,
-            thickness: estimateThicknessFromExtent(extent),
-            totalPages: extractPagesFromExtent(extent),
-            price: 0,
-            cover: isbn13 ? 'https://ndlsearch.ndl.go.jp/thumbnail/' + isbn13 + '.jpg' : ''
-          };
-        }).filter(function (b) { return Boolean(b.title); });
-
-        const uniqueIsbns = parsed.map(function (b) { return b.isbn; }).filter(Boolean);
-        const obMap = await fetchOpenBdMetadata(uniqueIsbns);
-
-        return parsed.map(function (b) {
-          const ob = b.isbn ? obMap[b.isbn] : null;
-          return {
-            title: (ob && ob.title) || b.title,
-            author: (ob && ob.author) || b.author,
-            isbn: b.isbn,
-            thickness: b.thickness,
-            totalPages: b.totalPages || 0,
-            price: (ob && ob.price) || 0,
-            cover: (ob && ob.cover) || b.cover
-          };
-        });
-      }
-
       async function searchGoogleBooks(query) {
-        const res = await fetch('https://www.googleapis.com/books/v1/volumes?q=' + encodeURIComponent(query) + '&maxResults=6');
-        if (!res.ok) throw new Error('Google Books error');
+        const url = 'https://www.googleapis.com/books/v1/volumes?q=' + encodeURIComponent(query) + '&maxResults=8';
+        const res = await fetchWithTimeout(url, {}, 8000);
+        if (!res.ok) {
+          throw new Error('HTTP ' + res.status);
+        }
         const data = await res.json();
-        return (data.items || []).map(function (item) {
+        const rawItems = (data.items || []).map(function (item) {
           const info = item.volumeInfo || {};
           const ids = info.industryIdentifiers || [];
-          const rawIsbn = (ids.find(function (x) { return x.type === 'ISBN_13'; }) || ids[0] || {}).identifier || '';
-          const isbn13 = normalizeIsbn(rawIsbn);
-          const cover = ((info.imageLinks && info.imageLinks.thumbnail) || '').replace('http://', 'https://');
-          const pages = info.pageCount || 0;
+          const isbn13Obj = ids.find(function (x) { return x.type === 'ISBN_13'; });
+          const rawIsbn = (isbn13Obj || ids[0] || {}).identifier || '';
+          const isbn = normalizeIsbn(rawIsbn);
+          const cover = ((info.imageLinks && (info.imageLinks.thumbnail || info.imageLinks.smallThumbnail)) || '').replace('http://', 'https://');
+          const pages = parseInt(info.pageCount, 10) || 0;
           const thickness = pages > 0 ? Math.min(6.0, Math.max(0.8, Math.round((pages * 0.006 + 0.3) * 10) / 10)) : 2.0;
           const price = Math.round(Number((item.saleInfo && item.saleInfo.listPrice && item.saleInfo.listPrice.amount) || 0));
           return {
             title: info.title || 'タイトル不明',
             author: Array.isArray(info.authors) ? info.authors.join(', ') : '',
-            isbn: isbn13,
+            isbn: isbn,
             thickness: thickness,
             totalPages: pages,
             price: price,
             cover: cover
           };
         });
+
+        const uniqueIsbns = Array.from(new Set(rawItems.map(function (b) { return b.isbn; }).filter(Boolean)));
+        const obMap = await fetchOpenBdMetadata(uniqueIsbns);
+
+        return rawItems.map(function (b) {
+          const ob = b.isbn ? obMap[b.isbn] : null;
+          return {
+            title: (ob && ob.title) || b.title,
+            author: (ob && ob.author) || b.author,
+            isbn: b.isbn,
+            thickness: b.thickness,
+            totalPages: b.totalPages,
+            price: (ob && ob.price > 0) ? ob.price : b.price,
+            cover: (ob && ob.cover) || b.cover
+          };
+        });
       }
 
       async function runBookSearch() {
-        const query = document.getElementById('bookSearchQuery').value.trim();
+        const rawQuery = document.getElementById('bookSearchQuery').value;
+        const query = rawQuery.replace(/\u3000/g, ' ').replace(/\s+/g, ' ').trim();
         const statusEl = document.getElementById('bookSearchStatus');
         const resultsEl = document.getElementById('bookSearchResults');
+        const btnEl = document.getElementById('runBookSearchBtn');
         if (!query) return;
 
         statusEl.textContent = '検索中...';
-        statusEl.classList.remove('is-hidden');
+        statusEl.classList.remove('is-hidden', 'status-text--error', 'status-text--success');
         resultsEl.classList.add('is-hidden');
         resultsEl.innerHTML = '';
+        btnEl.disabled = true;
 
-        let results = [];
+        let searchDone = false;
         try {
-          results = await searchNdlBooks(query);
-        } catch (e) {
-          results = [];
-        }
-        if (results.length === 0) {
-          try {
-            results = await searchGoogleBooks(query);
-          } catch (e) {
-            results = [];
+          const results = await searchGoogleBooks(query);
+          searchDone = true;
+
+          if (results.length === 0) {
+            statusEl.textContent = '見つかりませんでした。別のキーワードでお試しください。';
+            return;
+          }
+
+          statusEl.textContent = results.length + '件見つかりました（タップで自動入力）';
+          resultsEl.classList.remove('is-hidden');
+
+          results.forEach(function (book) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'search-result-btn';
+            btn.innerHTML =
+              (book.cover
+                ? '<img src="' + escapeHtml(book.cover) + '" alt="" class="search-result-thumb" onerror="this.style.display=\'none\'" />'
+                : '<div class="search-result-thumb"></div>') +
+              '<div class="search-result-info">' +
+                '<div class="search-result-title">' + escapeHtml(book.title) + '</div>' +
+                '<div class="search-result-sub">' + escapeHtml(book.author || '著者不明') + (book.price > 0 ? ' / ¥' + book.price.toLocaleString() : '') + '</div>' +
+              '</div>';
+
+            btn.addEventListener('click', function () {
+              document.getElementById('bookTitleInput').value = book.title;
+              document.getElementById('bookAuthorInput').value = book.author;
+              document.getElementById('bookIsbnInput').value = book.isbn;
+              document.getElementById('bookThicknessInput').value = book.thickness || 2.0;
+              if (book.totalPages > 0) document.getElementById('bookTotalPagesInput').value = book.totalPages;
+              if (book.price > 0) document.getElementById('bookPriceInput').value = book.price;
+              document.getElementById('bookCoverInput').value = book.cover || '';
+              updateCoverPreview(book.cover || '');
+              resultsEl.classList.add('is-hidden');
+              statusEl.textContent = '「' + book.title + '」を自動入力しました';
+              showToast('本の情報を自動入力しました');
+            });
+            resultsEl.appendChild(btn);
+          });
+        } catch (err) {
+          searchDone = true;
+          statusEl.classList.add('status-text--error');
+          if (err && err.name === 'AbortError') {
+            statusEl.textContent = '検索がタイムアウトしました。通信環境を確認して再試行してください。';
+          } else {
+            statusEl.textContent = '検索に失敗しました（' + ((err && err.message) || '通信エラー') + '）。';
+          }
+        } finally {
+          btnEl.disabled = false;
+          if (!searchDone) {
+            statusEl.classList.add('status-text--error');
+            statusEl.textContent = '検索を中断しました。';
           }
         }
-
-        if (results.length === 0) {
-          statusEl.textContent = '見つかりませんでした。別のキーワードでお試しください。';
-          return;
-        }
-
-        statusEl.textContent = results.length + '件見つかりました（タップで自動入力）';
-        resultsEl.classList.remove('is-hidden');
-
-        results.forEach(function (book) {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'search-result-btn';
-          btn.innerHTML =
-            (book.cover
-              ? '<img src="' + escapeHtml(book.cover) + '" alt="" class="search-result-thumb" onerror="this.style.display=\'none\'" />'
-              : '<div class="search-result-thumb"></div>') +
-            '<div class="search-result-info">' +
-              '<div class="search-result-title">' + escapeHtml(book.title) + '</div>' +
-              '<div class="search-result-sub">' + escapeHtml(book.author || '著者不明') + (book.price > 0 ? ' / ¥' + book.price.toLocaleString() : '') + '</div>' +
-            '</div>';
-
-          btn.addEventListener('click', function () {
-            document.getElementById('bookTitleInput').value = book.title;
-            document.getElementById('bookAuthorInput').value = book.author;
-            document.getElementById('bookIsbnInput').value = book.isbn;
-            document.getElementById('bookThicknessInput').value = book.thickness || 2.0;
-            if (book.totalPages > 0) document.getElementById('bookTotalPagesInput').value = book.totalPages;
-            if (book.price > 0) document.getElementById('bookPriceInput').value = book.price;
-            document.getElementById('bookCoverInput').value = book.cover || '';
-            updateCoverPreview(book.cover || '');
-            resultsEl.classList.add('is-hidden');
-            statusEl.textContent = '「' + book.title + '」を自動入力しました';
-            showToast('本の情報を自動入力しました');
-          });
-          resultsEl.appendChild(btn);
-        });
       }
 
       async function lookupBookPrice(bookId) {
@@ -2892,7 +2910,7 @@
         }
         if (!foundPrice) {
           try {
-            const q = book.isbn ? ('isbn:' + book.isbn) : (book.title + ' ' + (book.author || ''));
+            const q = book.isbn ? ('isbn:' + book.isbn) : ((book.title || '') + ' ' + (book.author || '')).trim();
             const gRes = await searchGoogleBooks(q);
             const hit = gRes.find(function (x) { return x.price > 0; });
             if (hit) foundPrice = hit.price;
@@ -2909,6 +2927,232 @@
         } else {
           showToast('自動取得できなかったため編集画面を開きます');
           openEditModal(book.id);
+        }
+      }
+
+      // =========================================================
+      // 8. Image Resize & Gemini AI Screenshot Scan
+      // =========================================================
+      const GEMINI_MODELS = [
+        'gemini-2.5-flash',
+        'gemini-2.0-flash',
+        'gemini-2.0-flash-lite',
+        'gemini-1.5-flash'
+      ];
+
+      function formatGeminiError(status, detail) {
+        if (status === 400) return 'APIキーが無効かリクエスト不正です (400)';
+        if (status === 401 || status === 403) return 'APIキーの権限エラーです (' + status + ')';
+        if (status === 404) return '利用可能なモデルが見つかりませんでした (404)';
+        if (status === 429) return '利用上限に達しました。しばらく待ってください (429)';
+        if (status >= 500) return 'Geminiサーバーエラーです (' + status + ')';
+        return detail ? ('エラー: ' + detail) : 'ネットワークエラーが発生しました';
+      }
+
+      function extractJsonObject(rawText) {
+        const cleaned = String(rawText || '').replace(/```json|```/gi, '').trim();
+        const start = cleaned.indexOf('{');
+        const end = cleaned.lastIndexOf('}');
+        if (start === -1 || end === -1 || end < start) {
+          throw new Error('JSON形式の抽出に失敗しました');
+        }
+        return JSON.parse(cleaned.slice(start, end + 1));
+      }
+
+      async function callGeminiWithFallback(apiKey, payload) {
+        const trimmedKey = String(apiKey || '').trim();
+        let lastError = null;
+
+        for (let i = 0; i < GEMINI_MODELS.length; i++) {
+          const model = GEMINI_MODELS[i];
+          const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent?key=' + encodeURIComponent(trimmedKey);
+          try {
+            const res = await fetchWithTimeout(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload)
+            }, 20000);
+
+            if (res.ok) {
+              const json = await res.json();
+              return { model: model, json: json };
+            }
+
+            let errMsg = '';
+            try {
+              const errJson = await res.json();
+              errMsg = (errJson && errJson.error && errJson.error.message) || '';
+            } catch (e) {
+              // ignore
+            }
+
+            const isModelFallbackError =
+              res.status === 404 ||
+              (res.status === 400 && /model|not found|not supported/i.test(errMsg));
+
+            if (isModelFallbackError && i < GEMINI_MODELS.length - 1) {
+              lastError = { status: res.status, message: errMsg };
+              continue;
+            }
+
+            const err = new Error(formatGeminiError(res.status, errMsg));
+            err.status = res.status;
+            throw err;
+          } catch (e) {
+            if (e && e.name === 'AbortError') {
+              throw new Error('通信がタイムアウトしました');
+            }
+            if (e && e.status) {
+              throw e;
+            }
+            lastError = { status: 0, message: (e && e.message) || 'ネットワークエラー' };
+            if (i === GEMINI_MODELS.length - 1) {
+              throw new Error(formatGeminiError(0, lastError.message));
+            }
+          }
+        }
+
+        throw new Error(formatGeminiError(lastError ? lastError.status : 0, lastError ? lastError.message : ''));
+      }
+
+      function resizeImageToDataUrl(file, maxSize, quality) {
+        return new Promise(function (resolve, reject) {
+          const reader = new FileReader();
+          reader.onload = function (ev) {
+            const img = new Image();
+            img.onload = function () {
+              let w = img.width;
+              let h = img.height;
+              if (w > h && w > maxSize) {
+                h = Math.round(h * (maxSize / w));
+                w = maxSize;
+              } else if (h >= w && h > maxSize) {
+                w = Math.round(w * (maxSize / h));
+                h = maxSize;
+              }
+              const canvas = document.createElement('canvas');
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0, w, h);
+              resolve(canvas.toDataURL('image/jpeg', quality));
+            };
+            img.onerror = reject;
+            img.src = ev.target.result;
+          };
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+      }
+
+      async function handleScreenshotScan(file) {
+        const statusEl = document.getElementById('aiScanStatus');
+        const apiKey = String(settings.geminiApiKey || '').trim();
+        statusEl.classList.remove('is-hidden', 'status-text--error', 'status-text--success');
+
+        if (!apiKey) {
+          statusEl.textContent = '右上の設定（歯車）からGemini APIキーを登録してください。';
+          statusEl.classList.add('status-text--error');
+          return;
+        }
+
+        statusEl.textContent = 'スクショを解析中...';
+
+        try {
+          const dataUrl = await resizeImageToDataUrl(file, 1200, 0.82);
+          const base64Data = dataUrl.split(',')[1];
+          const prompt = 'この画像から書籍の情報を抽出し、JSONのみで返してください。isbnは13桁の数字のみ（ハイフンなし）、priceは円の数値、totalPagesは数値。不明な文字列は""、数値は0にしてください。{"title":"","author":"","isbn":"","price":0,"totalPages":0}';
+
+          const payload = {
+            contents: [{
+              parts: [
+                { text: prompt },
+                { inline_data: { mime_type: 'image/jpeg', data: base64Data } }
+              ]
+            }],
+            generationConfig: {
+              responseMimeType: 'application/json'
+            }
+          };
+
+          const result = await callGeminiWithFallback(apiKey, payload);
+          const json = result.json;
+          const rawText = (json.candidates && json.candidates[0] && json.candidates[0].content && json.candidates[0].content.parts && json.candidates[0].content.parts[0].text) || '';
+          const parsed = extractJsonObject(rawText);
+
+          const title = String(parsed.title || '').trim();
+          const author = String(parsed.author || '').trim();
+          const isbn = normalizeIsbn(parsed.isbn || '');
+          const price = parseInt(parsed.price, 10) || 0;
+          const totalPages = parseInt(parsed.totalPages, 10) || 0;
+
+          if (title) document.getElementById('bookTitleInput').value = title;
+          if (author) document.getElementById('bookAuthorInput').value = author;
+          if (isbn) document.getElementById('bookIsbnInput').value = isbn;
+          if (price > 0) document.getElementById('bookPriceInput').value = price;
+          if (totalPages > 0) {
+            document.getElementById('bookTotalPagesInput').value = totalPages;
+            document.getElementById('bookThicknessInput').value = Math.min(6.0, Math.max(0.8, Math.round((totalPages * 0.006 + 0.3) * 10) / 10));
+          }
+
+          if (isbn || title) {
+            try {
+              const found = await searchGoogleBooks(isbn || title);
+              if (found && found[0]) {
+                const best = found[0];
+                if (!isbn && best.isbn) document.getElementById('bookIsbnInput').value = best.isbn;
+                if (best.thickness) document.getElementById('bookThicknessInput').value = best.thickness;
+                if (!totalPages && best.totalPages > 0) document.getElementById('bookTotalPagesInput').value = best.totalPages;
+                if (!price && best.price > 0) document.getElementById('bookPriceInput').value = best.price;
+                if (best.cover) {
+                  document.getElementById('bookCoverInput').value = best.cover;
+                  updateCoverPreview(best.cover);
+                }
+              }
+            } catch (e) {
+              // ignore enrichment error
+            }
+          }
+
+          statusEl.textContent = 'スクショから読み取りました（' + result.model + '）';
+          statusEl.classList.add('status-text--success');
+          showToast('スクショから自動入力しました');
+        } catch (err) {
+          statusEl.classList.add('status-text--error');
+          statusEl.textContent = (err && err.message) ? err.message : '読み取りに失敗しました。';
+        }
+      }
+
+      async function testGeminiApiKey() {
+        const inputEl = document.getElementById('geminiApiKeyInput');
+        const statusEl = document.getElementById('geminiTestStatus');
+        const btnEl = document.getElementById('testGeminiKeyBtn');
+        const key = inputEl.value.trim();
+        inputEl.value = key;
+
+        statusEl.classList.remove('is-hidden', 'status-text--error', 'status-text--success');
+        if (!key) {
+          statusEl.textContent = 'APIキーを入力してください。';
+          statusEl.classList.add('status-text--error');
+          return;
+        }
+
+        btnEl.disabled = true;
+        statusEl.textContent = '接続テスト中...';
+
+        try {
+          const payload = {
+            contents: [{ parts: [{ text: 'Return {"ok":true}' }] }],
+            generationConfig: { responseMimeType: 'application/json' }
+          };
+          const result = await callGeminiWithFallback(key, payload);
+          statusEl.textContent = '接続成功（利用モデル: ' + result.model + '）';
+          statusEl.classList.add('status-text--success');
+        } catch (err) {
+          statusEl.textContent = (err && err.message) ? err.message : '接続テストに失敗しました。';
+          statusEl.classList.add('status-text--error');
+        } finally {
+          btnEl.disabled = false;
         }
       }
 
@@ -3408,6 +3652,7 @@
 
         // Settings Form & Backup
         document.getElementById('runPrefSearchBtn').addEventListener('click', searchLibraryIdsByPref);
+        document.getElementById('testGeminiKeyBtn').addEventListener('click', testGeminiApiKey);
         document.getElementById('settingsForm').addEventListener('submit', function (e) {
           e.preventDefault();
           settings.calilApiKey = document.getElementById('calilApiKeyInput').value.trim();
