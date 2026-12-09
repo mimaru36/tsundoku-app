@@ -1,1 +1,1459 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>TSUNDOKU — 積読タワー＆読書管理</title>
 
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Plus Jakarta Sans & Noto Sans JP -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brandYellow: '#FFE066',
+            brandYellowDeep: '#FFD93D',
+            brandBlue: '#8ED6FF',
+            brandBlueDeep: '#7CC6FE',
+            brandBlack: '#1A1A1A',
+            brandBg: '#F7F8FA',
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', '"Noto Sans JP"', 'sans-serif'],
+          },
+          borderRadius: {
+            card: '24px',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* ベーススタイルとスクロールバー調整 */
+    body {
+      background-color: #EEF1F5;
+      color: #1A1A1A;
+      font-family: 'Plus Jakarta Sans', 'Noto Sans JP', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* スマホアプリ風の枠 */
+    .app-shell {
+      max-width: 480px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      background-color: #F7F8FA;
+      position: relative;
+      box-shadow: 0 20px 60px rgba(26, 26, 26, 0.08);
+    }
+
+    /* 背景の巨大な透かし数字 */
+    .watermark-num {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 0.9;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    /* モーダルアニメーション */
+    @keyframes slideUp {
+      from { transform: translateY(24px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .animate-slide-up {
+      animation: slideUp 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.2s ease-out forwards;
+    }
+
+    /* 積読本の背表紙ブロックのホバー・積み上げ感 */
+    .spine-block {
+      transition: transform 0.2s ease;
+    }
+    .spine-block:hover {
+      transform: translateX(4px);
+    }
+
+    /* カスタムスクロールバー（モーダル内など） */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell flex flex-col pb-36">
+
+    <!-- ヘッダー -->
+    <header class="sticky top-0 z-30 bg-[#F7F8FA]/90 backdrop-blur-md px-5 pt-5 pb-3 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-2xl bg-brandYellow flex items-center justify-center shadow-sm">
+          <!-- 本のアイコンSVG -->
+          <svg class="w-5 h-5 text-brandBlack" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+          </svg>
+        </div>
+        <h1 class="text-lg font-black tracking-tight leading-none text-brandBlack">TSUNDOKU</h1>
+      </div>
+
+      <!-- 設定ボタン -->
+      <button
+        id="openSettingsBtn"
+        aria-label="設定を開く"
+        class="w-10 h-10 rounded-2xl bg-white border border-neutral-200/80 flex items-center justify-center text-brandBlack hover:bg-brandYellow/40 active:scale-95 transition"
+      >
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 0 0-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 0 0-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 0 0-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 0 0-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 0 0 1.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+          <circle cx="12" cy="12" r="3" />
+        </svg>
+      </button>
+    </header>
+
+    <!-- メインコンテンツ -->
+    <main class="flex-1 px-5 space-y-5">
+
+      <!-- 1. 積読タワー ヒーローカード -->
+      <section id="towerHeroCard" class="relative overflow-hidden rounded-[24px] bg-brandYellow p-5 shadow-sm">
+        <!-- 背景の巨大な透かし数字 -->
+        <div
+          id="towerWatermark"
+          class="watermark-num absolute -right-2 -top-3 text-[88px] text-brandBlack/[0.07] whitespace-nowrap"
+        >0.0</div>
+
+        <div class="relative z-10">
+          <div class="flex items-center justify-between">
+            <span class="inline-flex items-center gap-1.5 bg-brandBlack text-white text-[11px] font-bold px-3 py-1 rounded-full">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+              </svg>
+              <span>現在の積読タワー</span>
+            </span>
+            <span id="towerBookCount" class="text-xs font-extrabold text-brandBlack/70">0 冊</span>
+          </div>
+
+          <!-- 高さ＋例え＋積み上げビジュアル -->
+          <div class="mt-4 flex items-end justify-between gap-3">
+            <div class="flex-1 min-w-0">
+              <div class="flex items-baseline gap-1.5">
+                <span id="towerHeightNum" class="text-5xl font-black tracking-tight text-brandBlack leading-none">0.0</span>
+                <span class="text-lg font-extrabold text-brandBlack/70">cm</span>
+              </div>
+
+              <div class="mt-3 flex items-center gap-2.5">
+                <span id="towerRankIcon" class="w-9 h-9 rounded-xl bg-brandBlack/10 text-brandBlack flex items-center justify-center shrink-0"></span>
+                <div class="min-w-0">
+                  <p id="towerRankTitle" class="text-base font-black text-brandBlack leading-tight truncate">積読ゼロ</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- 可愛い背表紙の積み上げビジュアル（CSSブロック） -->
+            <div id="towerVisualStack" class="w-20 flex flex-col-reverse items-center justify-start gap-[2px] pb-1 shrink-0 min-h-[76px]">
+              <!-- JSで動的に背表紙ブロックを描画 -->
+            </div>
+          </div>
+
+          <!-- 次のランクまでのプログレスバー -->
+          <div class="mt-4 pt-3 border-t border-brandBlack/10">
+            <div class="flex items-center justify-between text-[11px] font-bold text-brandBlack/75 mb-1.5">
+              <span id="towerNextLabel">次のランクまで</span>
+              <span id="towerNextRemain" class="font-extrabold text-brandBlack">あと 5.0 cm</span>
+            </div>
+            <div class="w-full h-2.5 bg-white/60 rounded-full overflow-hidden">
+              <div id="towerProgressBar" class="h-full bg-brandBlack rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- サマリーミニカード（水色ブロック＋白ブロック） -->
+      <section class="grid grid-cols-3 gap-2.5">
+        <button id="summaryCardWant" onclick="switchTab('want')" class="relative overflow-hidden text-left rounded-[20px] bg-brandBlue p-3.5 active:scale-95 transition border border-transparent">
+          <span id="summaryWantWatermark" class="watermark-num absolute -right-1 -bottom-2 text-5xl text-brandBlack/[0.08]">0</span>
+          <p class="text-[11px] font-bold text-brandBlack/75">気になる</p>
+          <p class="text-2xl font-black text-brandBlack mt-0.5"><span id="summaryWantCount">0</span><span class="text-xs font-bold ml-0.5">冊</span></p>
+        </button>
+
+        <button id="summaryCardBorrowed" onclick="switchTab('borrowed')" class="relative overflow-hidden text-left rounded-[20px] bg-white border border-neutral-200/80 p-3.5 active:scale-95 transition">
+          <span id="summaryBorrowedWatermark" class="watermark-num absolute -right-1 -bottom-2 text-5xl text-brandBlack/[0.05]">0</span>
+          <p class="text-[11px] font-bold text-neutral-500">借りてる</p>
+          <p class="text-2xl font-black text-brandBlack mt-0.5"><span id="summaryBorrowedCount">0</span><span class="text-xs font-bold ml-0.5">冊</span></p>
+        </button>
+
+        <button id="summaryCardDone" onclick="switchTab('done')" class="relative overflow-hidden text-left rounded-[20px] bg-white border border-neutral-200/80 p-3.5 active:scale-95 transition">
+          <span id="summaryDoneWatermark" class="watermark-num absolute -right-1 -bottom-2 text-5xl text-brandBlack/[0.05]">0</span>
+          <p class="text-[11px] font-bold text-neutral-500">読了</p>
+          <p class="text-2xl font-black text-brandBlack mt-0.5"><span id="summaryDoneCount">0</span><span class="text-xs font-bold ml-0.5">冊</span></p>
+        </button>
+      </section>
+
+      <!-- セクション見出し（1行・シンプル） -->
+      <section class="flex items-center gap-2 pt-1">
+        <h2 id="currentTabTitle" class="text-xl font-black text-brandBlack tracking-tight whitespace-nowrap">積読リスト</h2>
+        <span id="currentTabBadge" class="text-xs font-extrabold bg-brandBlack text-white px-2.5 py-0.5 rounded-full shrink-0">0</span>
+      </section>
+
+      <!-- 本のリスト表示エリア（FABと被らないよう下部余白を確保） -->
+      <section id="bookListContainer" class="space-y-3.5 pb-16">
+        <!-- JSでカードを描画 -->
+      </section>
+
+    </main>
+
+    <!-- 右下のフローティング追加ボタン（＋） -->
+    <button
+      id="openAddModalBtn"
+      aria-label="本を追加する"
+      class="fixed bottom-20 right-5 sm:right-[calc(50%-220px)] z-40 w-14 h-14 rounded-full bg-brandBlack text-brandYellow shadow-xl flex items-center justify-center hover:scale-105 active:scale-95 transition"
+    >
+      <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.8" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14" />
+      </svg>
+    </button>
+
+    <!-- 下部固定ボトムナビゲーション（4タブ） -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] z-30 bg-white/95 backdrop-blur-md border-t border-neutral-200/80 px-3 py-2.5">
+      <div class="grid grid-cols-4 gap-1">
+        <button data-tab="tsundoku" class="nav-tab flex flex-col items-center justify-center py-1.5 rounded-2xl transition">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+          </svg>
+          <span class="text-[11px] font-bold">積読</span>
+        </button>
+
+        <button data-tab="want" class="nav-tab flex flex-col items-center justify-center py-1.5 rounded-2xl transition">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-7-3.5L5 21V5z" />
+          </svg>
+          <span class="text-[11px] font-bold">気になる</span>
+        </button>
+
+        <button data-tab="borrowed" class="nav-tab flex flex-col items-center justify-center py-1.5 rounded-2xl transition">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 1 1-18 0 9 9 0 0 1 18 0z" />
+          </svg>
+          <span class="text-[11px] font-bold">借りてる</span>
+        </button>
+
+        <button data-tab="done" class="nav-tab flex flex-col items-center justify-center py-1.5 rounded-2xl transition">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 1 1-18 0 9 9 0 0 1 18 0z" />
+          </svg>
+          <span class="text-[11px] font-bold">読了</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- モーダル1: 本の追加・編集モーダル -->
+  <!-- ========================================================= -->
+  <div id="bookModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-brandBlack/50 backdrop-blur-xs p-0 sm:p-4">
+    <div class="animate-slide-up w-full max-w-[480px] max-h-[92dvh] bg-white rounded-t-[28px] sm:rounded-[28px] flex flex-col overflow-hidden shadow-2xl">
+      <!-- モーダルヘッダー -->
+      <div class="px-6 pt-5 pb-3 flex items-center justify-between border-b border-neutral-100">
+        <h3 id="bookModalTitle" class="text-lg font-black text-brandBlack">本を追加</h3>
+        <button id="closeBookModalBtn" class="w-9 h-9 rounded-full bg-neutral-100 flex items-center justify-center text-brandBlack hover:bg-neutral-200 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- モーダルボディ -->
+      <div class="p-6 overflow-y-auto space-y-5">
+
+        <!-- Google Books 検索エリア（新規追加時のみ表示） -->
+        <div id="googleSearchSection" class="bg-brandBlue/25 rounded-[20px] p-4 space-y-3">
+          <label class="block text-xs font-extrabold text-brandBlack">Google Books で検索して自動入力</label>
+          <div class="flex gap-2">
+            <input
+              id="googleSearchInput"
+              type="text"
+              placeholder="タイトル・著者・ISBNで検索..."
+              class="flex-1 bg-white rounded-xl px-3.5 py-2.5 text-sm font-medium border border-transparent focus:border-brandBlack outline-none"
+            />
+            <button
+              id="googleSearchBtn"
+              type="button"
+              class="px-4 py-2.5 rounded-xl bg-brandBlack text-white text-xs font-extrabold hover:opacity-90 active:scale-95 transition shrink-0"
+            >
+              検索
+            </button>
+          </div>
+          <!-- 検索結果リスト -->
+          <div id="googleSearchResults" class="hidden max-h-52 overflow-y-auto space-y-2 pt-1"></div>
+        </div>
+
+        <!-- 入力フォーム -->
+        <form id="bookForm" class="space-y-4">
+          <input type="hidden" id="bookIdInput" />
+
+          <div>
+            <label class="block text-xs font-extrabold text-neutral-600 mb-1.5">タイトル <span class="text-red-500">*</span></label>
+            <input
+              id="bookTitleInput"
+              type="text"
+              required
+              placeholder="例：成瀬は天下を取りにいく"
+              class="w-full bg-brandBg rounded-xl px-4 py-3 text-sm font-bold text-brandBlack border border-neutral-200 focus:border-brandBlack focus:bg-white outline-none transition"
+            />
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-extrabold text-neutral-600 mb-1.5">著者</label>
+              <input
+                id="bookAuthorInput"
+                type="text"
+                placeholder="例：宮島未奈"
+                class="w-full bg-brandBg rounded-xl px-3.5 py-2.5 text-sm font-medium text-brandBlack border border-neutral-200 focus:border-brandBlack focus:bg-white outline-none transition"
+              />
+            </div>
+            <div>
+              <label class="block text-xs font-extrabold text-neutral-600 mb-1.5">ISBN (13桁)</label>
+              <input
+                id="bookIsbnInput"
+                type="text"
+                placeholder="978..."
+                class="w-full bg-brandBg rounded-xl px-3.5 py-2.5 text-sm font-medium text-brandBlack border border-neutral-200 focus:border-brandBlack focus:bg-white outline-none transition"
+              />
+            </div>
+          </div>
+
+          <!-- ステータス選択 -->
+          <div>
+            <label class="block text-xs font-extrabold text-neutral-600 mb-1.5">ステータス</label>
+            <div class="grid grid-cols-4 gap-2">
+              <label class="cursor-pointer">
+                <input type="radio" name="bookStatus" value="tsundoku" class="peer hidden" checked />
+                <div class="text-center py-2.5 rounded-xl text-xs font-extrabold bg-brandBg text-neutral-600 peer-checked:bg-brandYellow peer-checked:text-brandBlack border border-transparent peer-checked:border-brandBlack transition">積読</div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="bookStatus" value="want" class="peer hidden" />
+                <div class="text-center py-2.5 rounded-xl text-xs font-extrabold bg-brandBg text-neutral-600 peer-checked:bg-brandBlue peer-checked:text-brandBlack border border-transparent peer-checked:border-brandBlack transition">気になる</div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="bookStatus" value="borrowed" class="peer hidden" />
+                <div class="text-center py-2.5 rounded-xl text-xs font-extrabold bg-brandBg text-neutral-600 peer-checked:bg-brandBlack peer-checked:text-white border border-transparent transition">借りてる</div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="bookStatus" value="done" class="peer hidden" />
+                <div class="text-center py-2.5 rounded-xl text-xs font-extrabold bg-brandBg text-neutral-600 peer-checked:bg-neutral-800 peer-checked:text-white border border-transparent transition">読了</div>
+              </label>
+            </div>
+          </div>
+
+          <!-- 借りてる本用：返却期限 -->
+          <div id="dueDateField" class="hidden bg-brandYellow/30 rounded-2xl p-3.5">
+            <label class="block text-xs font-extrabold text-brandBlack mb-1.5">返却期限日</label>
+            <input
+              id="bookDueDateInput"
+              type="date"
+              class="w-full bg-white rounded-xl px-3.5 py-2.5 text-sm font-bold text-brandBlack border border-neutral-200 focus:border-brandBlack outline-none"
+            />
+          </div>
+
+          <!-- 厚み選択 -->
+          <div>
+            <label class="block text-xs font-extrabold text-neutral-600 mb-1.5">本の厚み (cm)</label>
+            <div class="flex flex-wrap gap-2 mb-2.5">
+              <button type="button" onclick="setThickness(1.5)" class="px-3 py-1.5 rounded-xl bg-brandBg hover:bg-brandYellow text-xs font-bold text-brandBlack border border-neutral-200 transition">文庫 (1.5cm)</button>
+              <button type="button" onclick="setThickness(2.5)" class="px-3 py-1.5 rounded-xl bg-brandBg hover:bg-brandYellow text-xs font-bold text-brandBlack border border-neutral-200 transition">単行本 (2.5cm)</button>
+              <button type="button" onclick="setThickness(4.0)" class="px-3 py-1.5 rounded-xl bg-brandBg hover:bg-brandYellow text-xs font-bold text-brandBlack border border-neutral-200 transition">分厚い本 (4.0cm)</button>
+            </div>
+            <input
+              id="bookThicknessInput"
+              type="number"
+              step="0.1"
+              min="0.1"
+              max="30"
+              value="2.0"
+              class="w-full bg-brandBg rounded-xl px-4 py-2.5 text-sm font-bold text-brandBlack border border-neutral-200 focus:border-brandBlack focus:bg-white outline-none"
+            />
+          </div>
+
+          <!-- 表紙画像URL -->
+          <div>
+            <label class="block text-xs font-extrabold text-neutral-600 mb-1.5">表紙画像URL（任意）</label>
+            <input
+              id="bookCoverInput"
+              type="url"
+              placeholder="https://..."
+              class="w-full bg-brandBg rounded-xl px-3.5 py-2.5 text-xs font-medium text-brandBlack border border-neutral-200 focus:border-brandBlack focus:bg-white outline-none"
+            />
+          </div>
+
+          <!-- 保存＆削除ボタン -->
+          <div class="pt-2 flex items-center gap-2.5">
+            <button
+              id="deleteBookBtn"
+              type="button"
+              class="hidden px-4 py-3.5 rounded-2xl bg-red-50 text-red-600 text-xs font-extrabold hover:bg-red-100 active:scale-95 transition"
+            >
+              削除
+            </button>
+            <button
+              type="submit"
+              class="flex-1 py-3.5 rounded-2xl bg-brandBlack text-brandYellow text-sm font-black hover:opacity-95 active:scale-98 transition shadow-md"
+            >
+              保存する
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- モーダル2: 設定モーダル（カーリルAPI & データ管理） -->
+  <!-- ========================================================= -->
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-brandBlack/50 backdrop-blur-xs p-0 sm:p-4">
+    <div class="animate-slide-up w-full max-w-[480px] max-h-[90dvh] bg-white rounded-t-[28px] sm:rounded-[28px] flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-6 pt-5 pb-3 flex items-center justify-between border-b border-neutral-100">
+        <h3 class="text-lg font-black text-brandBlack">設定・図書館連携</h3>
+        <button id="closeSettingsModalBtn" class="w-9 h-9 rounded-full bg-neutral-100 flex items-center justify-center text-brandBlack hover:bg-neutral-200 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-6 overflow-y-auto space-y-6">
+        <!-- カーリルAPI設定 -->
+        <form id="settingsForm" class="space-y-4">
+          <div class="bg-brandBlue/25 rounded-[20px] p-4 space-y-1.5">
+            <p class="text-xs font-black text-brandBlack flex items-center gap-1.5">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                <path d="M3 21h18" />
+                <path d="M5 21V7l7-4 7 4v14" />
+                <path d="M9 21v-8h6v8" />
+              </svg>
+              <span>カーリルAPIで地元の図書館をチェック</span>
+            </p>
+            <p class="text-[11px] font-medium text-neutral-700 leading-relaxed">
+              カーリル（calil.jp）で無料のAPIキーを取得し、調べたい図書館のシステムID（例：<code class="bg-white/70 px-1 rounded">Hyogo_Kakogawa</code> や <code class="bg-white/70 px-1 rounded">Tokyo_Shibuya</code>）を入力すると、気になる本の蔵書・貸出状況を直接調べられます。
+            </p>
+          </div>
+
+          <div>
+            <label class="block text-xs font-extrabold text-neutral-600 mb-1.5">カーリル APIキー (appkey)</label>
+            <input
+              id="calilAppKeyInput"
+              type="text"
+              placeholder="取得したAPIキーを入力"
+              class="w-full bg-brandBg rounded-xl px-4 py-3 text-sm font-medium text-brandBlack border border-neutral-200 focus:border-brandBlack focus:bg-white outline-none"
+            />
+          </div>
+
+          <div>
+            <label class="block text-xs font-extrabold text-neutral-600 mb-1.5">図書館システムID (systemid / カンマ区切りで複数可)</label>
+            <input
+              id="calilSystemIdInput"
+              type="text"
+              placeholder="例：Hyogo_Kakogawa, Hyogo_Pref"
+              class="w-full bg-brandBg rounded-xl px-4 py-3 text-sm font-medium text-brandBlack border border-neutral-200 focus:border-brandBlack focus:bg-white outline-none"
+            />
+          </div>
+
+          <button
+            type="submit"
+            class="w-full py-3.5 rounded-2xl bg-brandBlack text-brandYellow text-sm font-black hover:opacity-95 active:scale-98 transition"
+          >
+            設定を保存
+          </button>
+        </form>
+
+        <!-- データバックアップ・リセット -->
+        <div class="pt-4 border-t border-neutral-100 space-y-3">
+          <h4 class="text-xs font-black text-neutral-500 uppercase tracking-wider">データ管理</h4>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button id="exportJsonBtn" type="button" class="py-2.5 px-3 rounded-xl bg-brandBg hover:bg-brandYellow/50 text-xs font-extrabold text-brandBlack border border-neutral-200 transition">
+              JSONをコピー
+            </button>
+            <button id="resetSampleBtn" type="button" class="py-2.5 px-3 rounded-xl bg-brandBg hover:bg-red-50 text-xs font-extrabold text-neutral-700 hover:text-red-600 border border-neutral-200 transition">
+              サンプルに戻す
+            </button>
+          </div>
+          <p id="resetConfirmHint" class="hidden text-[11px] font-bold text-red-600 text-center">
+            もう一度「サンプルに戻す」を押すと初期化されます
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- トースト通知（alert()の代わり） -->
+  <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-[60] hidden items-center gap-2 bg-brandBlack text-white text-xs font-bold px-4 py-3 rounded-2xl shadow-xl">
+    <span id="toastText">保存しました</span>
+  </div>
+
+  <script>
+    // =========================================================
+    // 1. 定数・SVGアイコン・積読タワーの高さランク定義
+    // =========================================================
+    const STORAGE_KEY_BOOKS = 'tsundoku_app_books_v1';
+    const STORAGE_KEY_SETTINGS = 'tsundoku_app_settings_v1';
+
+    // 統一感のあるLucide風インラインSVGアイコン定義（絵文字ゼロ）
+    const ICONS = {
+      sparkle: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/></svg>`,
+      layers: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>`,
+      coffee: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><line x1="6" y1="2" x2="6" y2="4"/><line x1="10" y1="2" x2="10" y2="4"/><line x1="14" y1="2" x2="14" y2="4"/></svg>`,
+      bottle: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M10 2h4"/><path d="M10 2v3l-2 3v12a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2V8l-2-3V2"/><path d="M8 13h8"/></svg>`,
+      notebook: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M8 7h6"/><path d="M8 11h8"/></svg>`,
+      backpack: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M4 10a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z"/><path d="M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/><path d="M8 21v-5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v5"/><path d="M8 10h8"/></svg>`,
+      cat: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 5c.67 0 1.35.09 2 .26 1.78-2 5.03-2.84 6.42-2.26 1.4.58-.42 7-.42 7 .57 1.07 1 2.24 1 3.44C21 17.9 16.97 21 12 21s-9-3-9-7.56c0-1.25.5-2.4 1-3.44 0 0-1.89-6.42-.5-7 1.39-.58 4.72.23 6.5 2.23A9.04 9.04 0 0 1 12 5Z"/><path d="M8 14v.5"/><path d="M16 14v.5"/><path d="M11.25 16.25h1.5L12 17l-.75-.75Z"/></svg>`,
+      desk: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M3 8h18"/><path d="M5 8v12"/><path d="M19 8v12"/><path d="M5 13h14"/></svg>`,
+      child: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="7" r="3"/><path d="M9 21v-6l-2-2 1-3h8l1 3-2 2v6"/><path d="M12 15v6"/></svg>`,
+      fence: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M4 6v14"/><path d="M12 6v14"/><path d="M20 6v14"/><path d="M2 10h20"/><path d="M2 15h20"/></svg>`,
+      person: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.5"/><path d="M9 21v-7l-2-1 1.5-4h7l1.5 4-2 1v7"/><path d="M12 14v7"/></svg>`,
+      fridge: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M5 10h14"/><path d="M9 6v2"/><path d="M9 14v3"/></svg>`,
+      door: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M18 20V6a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v14"/><path d="M2 20h20"/><path d="M14 12v.01"/></svg>`,
+      bookOpen: `<svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>`,
+      bookSmall: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>`,
+      library: `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-8h6v8"/></svg>`,
+      check: `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>`,
+      checkCircle: `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg>`,
+      clock: `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>`,
+      xCircle: `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg>`,
+      alertCircle: `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`
+    };
+
+    const TOWER_RANKS = [
+      { max: 0,        icon: 'sparkle',  title: '積読ゼロ' },
+      { max: 5,        icon: 'layers',   title: 'どら焼き 2個分' },
+      { max: 10,       icon: 'coffee',   title: 'マグカップ 1個分' },
+      { max: 20,       icon: 'bottle',   title: '500mlペットボトル' },
+      { max: 30,       icon: 'notebook', title: 'A4ノート（縦）' },
+      { max: 35,       icon: 'backpack', title: 'ランドセル' },
+      { max: 50,       icon: 'cat',      title: '座った猫' },
+      { max: 70,       icon: 'desk',     title: '勉強机の高さ' },
+      { max: 100,      icon: 'child',    title: '3〜4歳児の身長' },
+      { max: 130,      icon: 'fence',    title: 'ガードレールより高い' },
+      { max: 160,      icon: 'person',   title: '大人の身長くらい' },
+      { max: 199.999,  icon: 'fridge',   title: '冷蔵庫と同じくらい' },
+      { max: Infinity, icon: 'door',     title: '部屋のドアの高さ' },
+    ];
+
+    const TAB_META = {
+      tsundoku: { title: '積読リスト' },
+      want:     { title: '気になる本' },
+      borrowed: { title: '借りてる本' },
+      done:     { title: '読了した本' },
+    };
+
+    // 初回起動時のサンプルデータ（5冊）
+    function getSampleBooks() {
+      const today = new Date();
+      const plus5Days = new Date(today.getTime() + 5 * 86400000).toISOString().split('T')[0];
+      return [
+        {
+          id: 'sample-1',
+          title: '成瀬は天下を取りにいく',
+          author: '宮島未奈',
+          isbn: '9784103549512',
+          thickness: 2.2,
+          status: 'tsundoku',
+          cover: '',
+          dueDate: '',
+          createdAt: Date.now() - 500000
+        },
+        {
+          id: 'sample-2',
+          title: 'プロジェクト・ヘイル・メアリー 上',
+          author: 'アンディ・ウィアー',
+          isbn: '9784152100702',
+          thickness: 3.2,
+          status: 'tsundoku',
+          cover: '',
+          dueDate: '',
+          createdAt: Date.now() - 400000
+        },
+        {
+          id: 'sample-3',
+          title: 'コンビニ人間',
+          author: '村田沙耶香',
+          isbn: '9784167911300',
+          thickness: 1.4,
+          status: 'tsundoku',
+          cover: '',
+          dueDate: '',
+          createdAt: Date.now() - 300000
+        },
+        {
+          id: 'sample-4',
+          title: '思考の整理学',
+          author: '外山滋比古',
+          isbn: '9784480020475',
+          thickness: 1.5,
+          status: 'want',
+          cover: '',
+          dueDate: '',
+          createdAt: Date.now() - 200000
+        },
+        {
+          id: 'sample-5',
+          title: '正欲',
+          author: '朝井リョウ',
+          isbn: '9784103330639',
+          thickness: 2.8,
+          status: 'borrowed',
+          cover: '',
+          dueDate: plus5Days,
+          createdAt: Date.now() - 100000
+        }
+      ];
+    }
+
+    // =========================================================
+    // 2. アプリ状態管理
+    // =========================================================
+    let books = [];
+    let settings = { appkey: '', systemid: '' };
+    let currentTab = 'tsundoku';
+    // 図書館検索結果の一時キャッシュ { [bookId]: { loading, demo, error, needsSetup, items: [...] } }
+    let libraryCache = {};
+    let resetConfirmPending = false;
+
+    function loadState() {
+      try {
+        const savedBooks = localStorage.getItem(STORAGE_KEY_BOOKS);
+        if (savedBooks) {
+          books = JSON.parse(savedBooks);
+        } else {
+          books = getSampleBooks();
+          saveBooks();
+        }
+      } catch (e) {
+        books = getSampleBooks();
+      }
+
+      try {
+        const savedSettings = localStorage.getItem(STORAGE_KEY_SETTINGS);
+        if (savedSettings) {
+          settings = JSON.parse(savedSettings);
+        }
+      } catch (e) {
+        settings = { appkey: '', systemid: '' };
+      }
+    }
+
+    function saveBooks() {
+      try {
+        localStorage.setItem(STORAGE_KEY_BOOKS, JSON.stringify(books));
+      } catch (e) {
+        showToast('保存に失敗しました（容量不足など）');
+      }
+    }
+
+    function saveSettings() {
+      try {
+        localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(settings));
+      } catch (e) {
+        showToast('設定の保存に失敗しました');
+      }
+    }
+
+    // =========================================================
+    // 3. 積読タワー計算＆描画
+    // =========================================================
+    function getTowerRankInfo(heightCm) {
+      if (heightCm <= 0) {
+        return {
+          current: TOWER_RANKS[0],
+          next: TOWER_RANKS[1],
+          prevMax: 0,
+          progress: 0,
+          remain: TOWER_RANKS[1].max
+        };
+      }
+
+      for (let i = 1; i < TOWER_RANKS.length; i++) {
+        const rank = TOWER_RANKS[i];
+        if (heightCm <= rank.max) {
+          const prevMax = TOWER_RANKS[i - 1].max;
+          const nextRank = TOWER_RANKS[i + 1] || null;
+          if (!nextRank) {
+            return { current: rank, next: null, prevMax, progress: 100, remain: 0 };
+          }
+          const span = rank.max - prevMax;
+          const progress = Math.min(100, Math.max(0, ((heightCm - prevMax) / span) * 100));
+          const remain = Math.max(0, rank.max - heightCm);
+          return { current: rank, next: nextRank, prevMax, progress, remain };
+        }
+      }
+
+      const last = TOWER_RANKS[TOWER_RANKS.length - 1];
+      return { current: last, next: null, prevMax: 200, progress: 100, remain: 0 };
+    }
+
+    function renderTower() {
+      const tsundokuBooks = books.filter(b => b.status === 'tsundoku');
+      const totalCm = tsundokuBooks.reduce((sum, b) => sum + (parseFloat(b.thickness) || 0), 0);
+      const roundedCm = Math.round(totalCm * 10) / 10;
+
+      const info = getTowerRankInfo(roundedCm);
+
+      document.getElementById('towerWatermark').textContent = roundedCm.toFixed(1);
+      document.getElementById('towerHeightNum').textContent = roundedCm.toFixed(1);
+      document.getElementById('towerBookCount').textContent = `${tsundokuBooks.length} 冊`;
+      document.getElementById('towerRankIcon').innerHTML = ICONS[info.current.icon] || ICONS.sparkle;
+      document.getElementById('towerRankTitle').textContent = info.current.title;
+
+      if (info.next) {
+        document.getElementById('towerNextLabel').textContent = `次は「${info.next.title}」`;
+        document.getElementById('towerNextRemain').textContent = `あと ${info.remain.toFixed(1)} cm`;
+        document.getElementById('towerProgressBar').style.width = `${info.progress}%`;
+      } else {
+        document.getElementById('towerNextLabel').textContent = '最高ランク達成！';
+        document.getElementById('towerNextRemain').textContent = 'MAX';
+        document.getElementById('towerProgressBar').style.width = '100%';
+      }
+
+      // 背表紙の積み上げビジュアル（最大8冊分を可愛く表示）
+      const stackEl = document.getElementById('towerVisualStack');
+      stackEl.innerHTML = '';
+      if (tsundokuBooks.length === 0) {
+        stackEl.innerHTML = `<div class="w-14 h-1.5 rounded-full bg-brandBlack/15"></div>`;
+      } else {
+        const displayBooks = tsundokuBooks.slice(0, 8);
+        const palette = ['#1A1A1A', '#FFFFFF', '#7CC6FE', '#333333', '#FFFFFF', '#8ED6FF'];
+        displayBooks.forEach((b, idx) => {
+          const h = Math.max(6, Math.min(14, Math.round((parseFloat(b.thickness) || 2) * 3.2)));
+          const w = 52 + ((idx * 11) % 24); // 少しずつ幅をずらして自然な積み上げ感
+          const bg = palette[idx % palette.length];
+          const div = document.createElement('div');
+          div.className = 'spine-block rounded-[4px] border border-brandBlack/20 shadow-xs';
+          div.style.height = `${h}px`;
+          div.style.width = `${w}px`;
+          div.style.backgroundColor = bg;
+          div.title = `${b.title} (${b.thickness}cm)`;
+          stackEl.appendChild(div);
+        });
+        if (tsundokuBooks.length > 8) {
+          const more = document.createElement('span');
+          more.className = 'text-[10px] font-black text-brandBlack/60 mb-0.5';
+          more.textContent = `+${tsundokuBooks.length - 8}`;
+          stackEl.appendChild(more);
+        }
+      }
+    }
+
+    // =========================================================
+    // 4. サマリー＆タブ・リスト描画
+    // =========================================================
+    function renderSummary() {
+      const wantCount = books.filter(b => b.status === 'want').length;
+      const borrowedCount = books.filter(b => b.status === 'borrowed').length;
+      const doneCount = books.filter(b => b.status === 'done').length;
+
+      document.getElementById('summaryWantCount').textContent = wantCount;
+      document.getElementById('summaryWantWatermark').textContent = wantCount;
+      document.getElementById('summaryBorrowedCount').textContent = borrowedCount;
+      document.getElementById('summaryBorrowedWatermark').textContent = borrowedCount;
+      document.getElementById('summaryDoneCount').textContent = doneCount;
+      document.getElementById('summaryDoneWatermark').textContent = doneCount;
+
+      // 選択中のタブに応じてサマリーカードを強調
+      const cardMap = {
+        want: document.getElementById('summaryCardWant'),
+        borrowed: document.getElementById('summaryCardBorrowed'),
+        done: document.getElementById('summaryCardDone'),
+      };
+      Object.entries(cardMap).forEach(([key, el]) => {
+        if (!el) return;
+        if (currentTab === key) {
+          el.classList.add('ring-2', 'ring-brandBlack');
+        } else {
+          el.classList.remove('ring-2', 'ring-brandBlack');
+        }
+      });
+    }
+
+    function getDueBadge(dueDateStr) {
+      if (!dueDateStr) {
+        return { text: '期限未設定', cls: 'bg-neutral-100 text-neutral-600' };
+      }
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const due = new Date(dueDateStr + 'T00:00:00');
+      const diffDays = Math.round((due - today) / 86400000);
+
+      if (diffDays < 0) {
+        return { text: `${Math.abs(diffDays)}日超過`, cls: 'bg-red-500 text-white', icon: ICONS.alertCircle };
+      } else if (diffDays === 0) {
+        return { text: '今日まで', cls: 'bg-brandBlack text-brandYellow', icon: ICONS.alertCircle };
+      } else if (diffDays <= 3) {
+        return { text: `あと${diffDays}日`, cls: 'bg-brandYellow text-brandBlack', icon: ICONS.clock };
+      } else {
+        return { text: `あと${diffDays}日`, cls: 'bg-brandBlue/60 text-brandBlack', icon: ICONS.clock };
+      }
+    }
+
+    function renderBookList() {
+      const meta = TAB_META[currentTab];
+      const filtered = books
+        .filter(b => b.status === currentTab)
+        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+      document.getElementById('currentTabTitle').textContent = meta.title;
+      document.getElementById('currentTabBadge').textContent = filtered.length;
+
+      const container = document.getElementById('bookListContainer');
+      container.innerHTML = '';
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="rounded-[24px] bg-white border border-dashed border-neutral-300 p-8 text-center flex flex-col items-center">
+            <div class="w-12 h-12 rounded-2xl bg-brandBg text-neutral-400 flex items-center justify-center mb-2.5">
+              ${ICONS.bookOpen}
+            </div>
+            <p class="text-sm font-extrabold text-brandBlack">まだ本がありません</p>
+          </div>
+        `;
+        return;
+      }
+
+      filtered.forEach((book) => {
+        const card = document.createElement('article');
+        // タブごとに少し色味を変えてカラーブロック感を演出
+        const isWant = currentTab === 'want';
+        card.className = `relative overflow-hidden rounded-[22px] p-4 shadow-xs border transition cursor-pointer ${
+          isWant
+            ? 'bg-white border-brandBlue/60'
+            : 'bg-white border-neutral-200/70'
+        }`;
+
+        // 背景のうっすら透かし文字
+        let watermarkText = `${Number(book.thickness || 0).toFixed(1)}`;
+        if (currentTab === 'borrowed' && book.dueDate) {
+          watermarkText = book.dueDate.slice(5).replace('-', '/');
+        }
+
+        const coverHtml = book.cover
+          ? `<img src="${escapeHtml(book.cover)}" alt="${escapeHtml(book.title)}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" class="w-14 h-20 object-cover rounded-xl shadow-xs shrink-0 bg-neutral-100" />
+             <div style="display:none" class="w-14 h-20 rounded-xl bg-brandYellow/50 flex items-center justify-center shrink-0 text-brandBlack/50">${ICONS.bookSmall}</div>`
+          : `<div class="w-14 h-20 rounded-xl ${isWant ? 'bg-brandBlue/35' : 'bg-brandYellow/45'} flex items-center justify-center shrink-0 text-brandBlack/60">
+               ${ICONS.bookSmall}
+             </div>`;
+
+        // ステータス別のアクションエリア
+        let actionHtml = '';
+        if (currentTab === 'tsundoku') {
+          actionHtml = `
+            <div class="mt-3 pt-3 border-t border-neutral-100 flex items-center justify-between">
+              <span class="text-xs font-extrabold text-neutral-500">厚み <span class="text-brandBlack">${Number(book.thickness).toFixed(1)} cm</span></span>
+              <button
+                type="button"
+                onclick="event.stopPropagation(); markAsDone('${book.id}')"
+                class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-brandBlack text-brandYellow text-xs font-extrabold hover:opacity-90 active:scale-95 transition"
+              >
+                ${ICONS.check}
+                <span>読了にする</span>
+              </button>
+            </div>
+          `;
+        } else if (currentTab === 'borrowed') {
+          const badge = getDueBadge(book.dueDate);
+          actionHtml = `
+            <div class="mt-3 pt-3 border-t border-neutral-100 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-extrabold ${badge.cls}">
+                  ${badge.icon || ICONS.clock}
+                  <span>${badge.text}</span>
+                </span>
+                ${book.dueDate ? `<span class="text-[11px] font-bold text-neutral-400">${book.dueDate}</span>` : ''}
+              </div>
+              <button
+                type="button"
+                onclick="event.stopPropagation(); markAsDone('${book.id}')"
+                class="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl bg-brandBlack text-white text-xs font-extrabold hover:opacity-90 active:scale-95 transition shrink-0"
+              >
+                ${ICONS.check}
+                <span>返却＆読了</span>
+              </button>
+            </div>
+          `;
+        } else if (currentTab === 'want') {
+          const libState = libraryCache[book.id];
+          let libResultHtml = '';
+
+          if (libState?.loading) {
+            libResultHtml = `
+              <div class="mt-2.5 rounded-xl bg-brandBlue/20 px-3 py-2.5 text-xs font-bold text-brandBlack flex items-center gap-2">
+                <span class="inline-block w-3.5 h-3.5 border-2 border-brandBlack border-t-transparent rounded-full animate-spin"></span>
+                <span>図書館の蔵書を問い合わせ中...</span>
+              </div>
+            `;
+          } else if (libState?.needsSetup) {
+            libResultHtml = `
+              <div class="mt-2.5 rounded-xl bg-brandYellow/35 p-3 space-y-2" onclick="event.stopPropagation()">
+                <p class="text-[11px] font-bold text-brandBlack leading-snug">カーリルAPIキーと図書館IDが未設定です。設定するか、お試しデモ結果を確認できます。</p>
+                <div class="flex gap-2">
+                  <button type="button" onclick="openSettingsModal()" class="flex-1 py-1.5 rounded-lg bg-brandBlack text-white text-[11px] font-extrabold">設定を開く</button>
+                  <button type="button" onclick="runDemoLibraryCheck('${book.id}')" class="flex-1 py-1.5 rounded-lg bg-white text-brandBlack border border-brandBlack/20 text-[11px] font-extrabold">お試しデモ表示</button>
+                </div>
+              </div>
+            `;
+          } else if (libState?.error) {
+            libResultHtml = `
+              <div class="mt-2.5 rounded-xl bg-red-50 px-3 py-2 text-[11px] font-bold text-red-600">
+                ${escapeHtml(libState.error)}
+              </div>
+            `;
+          } else if (libState?.items) {
+            const rows = libState.items.map(item => {
+              let markCls = 'bg-neutral-200 text-neutral-700';
+              let statusIcon = ICONS.xCircle;
+              if (item.mark === '○') {
+                markCls = 'bg-brandYellow text-brandBlack';
+                statusIcon = ICONS.checkCircle;
+              } else if (item.mark === '△') {
+                markCls = 'bg-brandBlue text-brandBlack';
+                statusIcon = ICONS.clock;
+              }
+              return `
+                <div class="flex items-center justify-between gap-2 py-1">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-black shrink-0 ${markCls}">
+                      ${statusIcon}
+                      <span>${escapeHtml(item.label)}</span>
+                    </span>
+                    <span class="text-[11px] font-bold text-neutral-700 truncate">${escapeHtml(item.systemName)}</span>
+                  </div>
+                  ${item.reserveurl ? `<a href="${escapeHtml(item.reserveurl)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="text-[11px] font-extrabold text-brandBlack underline shrink-0">予約する</a>` : ''}
+                </div>
+              `;
+            }).join('');
+
+            libResultHtml = `
+              <div class="mt-2.5 rounded-xl bg-brandBg p-2.5 space-y-1 border border-neutral-200/70" onclick="event.stopPropagation()">
+                ${libState.demo ? `<p class="text-[10px] font-extrabold text-neutral-400">※お試しデモ表示（設定画面から実際の図書館を連携できます）</p>` : ''}
+                ${rows}
+              </div>
+            `;
+          }
+
+          actionHtml = `
+            <div class="mt-3 pt-3 border-t border-neutral-100">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-bold text-neutral-400">${book.isbn ? `ISBN: ${escapeHtml(book.isbn)}` : 'ISBN未登録'}</span>
+                <button
+                  type="button"
+                  onclick="event.stopPropagation(); checkLibrary('${book.id}')"
+                  class="px-3.5 py-1.5 rounded-xl bg-brandBlue text-brandBlack text-xs font-extrabold hover:bg-brandBlueDeep active:scale-95 transition flex items-center gap-1.5"
+                >
+                  ${ICONS.library}
+                  <span>図書館を調べる</span>
+                </button>
+              </div>
+              ${libResultHtml}
+            </div>
+          `;
+        } else if (currentTab === 'done') {
+          actionHtml = `
+            <div class="mt-3 pt-2.5 border-t border-neutral-100 flex items-center justify-between">
+              <span class="text-[11px] font-bold text-neutral-400">厚み ${Number(book.thickness).toFixed(1)} cm</span>
+              <span class="text-[11px] font-extrabold text-brandBlack bg-brandYellow/60 px-2.5 py-0.5 rounded-full">読了ずみ</span>
+            </div>
+          `;
+        }
+
+        card.innerHTML = `
+          <div class="watermark-num absolute right-3 top-2 text-5xl text-brandBlack/[0.04]">${escapeHtml(watermarkText)}</div>
+          <div class="relative z-10">
+            <div class="flex items-start gap-3.5">
+              ${coverHtml}
+              <div class="flex-1 min-w-0 pt-0.5">
+                <h3 class="text-sm font-black text-brandBlack leading-snug line-clamp-2">${escapeHtml(book.title)}</h3>
+                <p class="text-xs font-medium text-neutral-500 mt-1 truncate">${escapeHtml(book.author || '著者未登録')}</p>
+              </div>
+            </div>
+            ${actionHtml}
+          </div>
+        `;
+
+        card.addEventListener('click', () => openEditModal(book.id));
+        container.appendChild(card);
+      });
+    }
+
+    function updateNavTabs() {
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const isActive = btn.dataset.tab === currentTab;
+        if (isActive) {
+          btn.classList.add('bg-brandYellow', 'text-brandBlack');
+          btn.classList.remove('text-neutral-400');
+        } else {
+          btn.classList.remove('bg-brandYellow', 'text-brandBlack');
+          btn.classList.add('text-neutral-400');
+        }
+      });
+    }
+
+    function renderAll() {
+      renderTower();
+      renderSummary();
+      updateNavTabs();
+      renderBookList();
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      renderAll();
+    }
+
+    // =========================================================
+    // 5. 本のステータス更新・追加・編集
+    // =========================================================
+    function markAsDone(bookId) {
+      const target = books.find(b => b.id === bookId);
+      if (!target) return;
+      target.status = 'done';
+      saveBooks();
+      renderAll();
+      showToast(`「${target.title}」を読了にしました！`);
+    }
+
+    function setThickness(val) {
+      document.getElementById('bookThicknessInput').value = val;
+    }
+
+    function toggleDueDateField() {
+      const selected = document.querySelector('input[name="bookStatus"]:checked')?.value;
+      const dueField = document.getElementById('dueDateField');
+      if (selected === 'borrowed') {
+        dueField.classList.remove('hidden');
+      } else {
+        dueField.classList.add('hidden');
+      }
+    }
+
+    function openAddModal() {
+      document.getElementById('bookModalTitle').textContent = '本を追加';
+      document.getElementById('googleSearchSection').classList.remove('hidden');
+      document.getElementById('googleSearchInput').value = '';
+      document.getElementById('googleSearchResults').innerHTML = '';
+      document.getElementById('googleSearchResults').classList.add('hidden');
+
+      document.getElementById('bookIdInput').value = '';
+      document.getElementById('bookTitleInput').value = '';
+      document.getElementById('bookAuthorInput').value = '';
+      document.getElementById('bookIsbnInput').value = '';
+      document.getElementById('bookThicknessInput').value = '2.0';
+      document.getElementById('bookCoverInput').value = '';
+      document.getElementById('bookDueDateInput').value = '';
+
+      const radio = document.querySelector(`input[name="bookStatus"][value="${currentTab}"]`);
+      if (radio) radio.checked = true;
+      toggleDueDateField();
+
+      document.getElementById('deleteBookBtn').classList.add('hidden');
+      const modal = document.getElementById('bookModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function openEditModal(bookId) {
+      const book = books.find(b => b.id === bookId);
+      if (!book) return;
+
+      document.getElementById('bookModalTitle').textContent = '本の詳細・編集';
+      document.getElementById('googleSearchSection').classList.add('hidden');
+
+      document.getElementById('bookIdInput').value = book.id;
+      document.getElementById('bookTitleInput').value = book.title || '';
+      document.getElementById('bookAuthorInput').value = book.author || '';
+      document.getElementById('bookIsbnInput').value = book.isbn || '';
+      document.getElementById('bookThicknessInput').value = book.thickness || 2.0;
+      document.getElementById('bookCoverInput').value = book.cover || '';
+      document.getElementById('bookDueDateInput').value = book.dueDate || '';
+
+      const radio = document.querySelector(`input[name="bookStatus"][value="${book.status}"]`);
+      if (radio) radio.checked = true;
+      toggleDueDateField();
+
+      document.getElementById('deleteBookBtn').classList.remove('hidden');
+      const modal = document.getElementById('bookModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeBookModal() {
+      const modal = document.getElementById('bookModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // =========================================================
+    // 6. Google Books API 検索
+    // =========================================================
+    async function searchGoogleBooks() {
+      const q = document.getElementById('googleSearchInput').value.trim();
+      const resultsEl = document.getElementById('googleSearchResults');
+      if (!q) return;
+
+      resultsEl.classList.remove('hidden');
+      resultsEl.innerHTML = `<p class="text-xs font-bold text-neutral-600 py-2 text-center">検索中...</p>`;
+
+      try {
+        const res = await fetch(`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(q)}&maxResults=6`);
+        if (!res.ok) throw new Error('検索エラー');
+        const data = await res.json();
+
+        if (!data.items || data.items.length === 0) {
+          resultsEl.innerHTML = `<p class="text-xs font-bold text-neutral-500 py-2 text-center">見つかりませんでした。手入力で登録できます。</p>`;
+          return;
+        }
+
+        resultsEl.innerHTML = '';
+        data.items.forEach(item => {
+          const info = item.volumeInfo || {};
+          const title = info.title || 'タイトル不明';
+          const author = (info.authors && info.authors.join(', ')) || '';
+          const identifiers = info.industryIdentifiers || [];
+          const isbn13 = (identifiers.find(id => id.type === 'ISBN_13') || identifiers[0] || {}).identifier || '';
+          const cover = (info.imageLinks?.thumbnail || '').replace('http://', 'https://');
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'w-full flex items-center gap-3 p-2 rounded-xl bg-white hover:bg-brandYellow/40 text-left transition border border-neutral-100';
+          btn.innerHTML = `
+            ${cover
+              ? `<img src="${escapeHtml(cover)}" class="w-9 h-12 object-cover rounded-lg shrink-0 bg-neutral-100" />`
+              : `<div class="w-9 h-12 rounded-lg bg-brandYellow/40 shrink-0 flex items-center justify-center text-brandBlack/60">${ICONS.bookSmall}</div>`
+            }
+            <div class="min-w-0 flex-1">
+              <p class="text-xs font-extrabold text-brandBlack truncate">${escapeHtml(title)}</p>
+              <p class="text-[11px] font-medium text-neutral-500 truncate">${escapeHtml(author || '著者不明')}</p>
+            </div>
+          `;
+          btn.addEventListener('click', () => {
+            document.getElementById('bookTitleInput').value = title;
+            document.getElementById('bookAuthorInput').value = author;
+            document.getElementById('bookIsbnInput').value = isbn13;
+            document.getElementById('bookCoverInput').value = cover;
+            resultsEl.classList.add('hidden');
+            showToast('本の情報を入力しました');
+          });
+          resultsEl.appendChild(btn);
+        });
+      } catch (err) {
+        resultsEl.innerHTML = `<p class="text-xs font-bold text-red-500 py-2 text-center">通信に失敗しました。手入力で登録してください。</p>`;
+      }
+    }
+
+    // =========================================================
+    // 7. カーリルAPI（JSONP＋ポーリング）＆ デモモード
+    // =========================================================
+    function jsonpRequest(url) {
+      return new Promise((resolve, reject) => {
+        const cbName = 'calil_cb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+        const script = document.createElement('script');
+        const timeout = setTimeout(() => {
+          cleanup();
+          reject(new Error('タイムアウトしました'));
+        }, 12000);
+
+        function cleanup() {
+          clearTimeout(timeout);
+          delete window[cbName];
+          if (script.parentNode) script.parentNode.removeChild(script);
+        }
+
+        window[cbName] = (data) => {
+          cleanup();
+          resolve(data);
+        };
+
+        script.src = `${url}&callback=${cbName}`;
+        script.onerror = () => {
+          cleanup();
+          reject(new Error('カーリルAPIへの接続に失敗しました'));
+        };
+        document.body.appendChild(script);
+      });
+    }
+
+    function parseCalilStatus(libData) {
+      if (!libData || libData.status === 'Error') {
+        return { mark: '×', label: '取得エラー', reserveurl: '' };
+      }
+      const libkey = libData.libkey || {};
+      const statuses = Object.values(libkey);
+
+      if (statuses.length === 0) {
+        return { mark: '×', label: '蔵書なし', reserveurl: '' };
+      }
+      if (statuses.includes('貸出可')) {
+        return { mark: '○', label: '貸出可', reserveurl: libData.reserveurl || '' };
+      }
+      // 貸出中・予約中・館内のみなど
+      return { mark: '△', label: statuses[0] || '貸出中', reserveurl: libData.reserveurl || '' };
+    }
+
+    async function checkLibrary(bookId) {
+      const book = books.find(b => b.id === bookId);
+      if (!book) return;
+
+      if (!settings.appkey || !settings.systemid) {
+        libraryCache[bookId] = { needsSetup: true };
+        renderBookList();
+        return;
+      }
+
+      const cleanIsbn = (book.isbn || '').replace(/[^0-9Xx]/g, '');
+      if (!cleanIsbn) {
+        libraryCache[bookId] = { error: 'ISBNが未登録です。カードをタップしてISBNを入力してください。' };
+        renderBookList();
+        return;
+      }
+
+      libraryCache[bookId] = { loading: true };
+      renderBookList();
+
+      const systemIds = settings.systemid.split(',').map(s => s.trim()).filter(Boolean);
+      const sysParam = encodeURIComponent(systemIds.join(','));
+
+      try {
+        let url = `https://api.calil.jp/check?appkey=${encodeURIComponent(settings.appkey)}&isbn=${encodeURIComponent(cleanIsbn)}&systemid=${sysParam}&format=json`;
+        let data = await jsonpRequest(url);
+
+        // continue === 1 の間は最大6回ポーリング
+        let attempts = 0;
+        while (data.continue === 1 && attempts < 6) {
+          await new Promise(r => setTimeout(r, 2000));
+          url = `https://api.calil.jp/check?appkey=${encodeURIComponent(settings.appkey)}&session=${encodeURIComponent(data.session)}&format=json`;
+          data = await jsonpRequest(url);
+          attempts++;
+        }
+
+        const bookResult = (data.books && data.books[cleanIsbn]) || {};
+        const items = systemIds.map(sysId => {
+          const parsed = parseCalilStatus(bookResult[sysId]);
+          return { systemName: sysId, ...parsed };
+        });
+
+        libraryCache[bookId] = { items, demo: false };
+      } catch (err) {
+        libraryCache[bookId] = { error: err.message || '図書館の確認に失敗しました' };
+      }
+
+      renderBookList();
+    }
+
+    function runDemoLibraryCheck(bookId) {
+      libraryCache[bookId] = { loading: true };
+      renderBookList();
+
+      setTimeout(() => {
+        libraryCache[bookId] = {
+          demo: true,
+          items: [
+            { systemName: '中央市立図書館（デモ）', mark: '○', label: '貸出可', reserveurl: 'https://calil.jp/' },
+            { systemName: '県立図書館（デモ）',     mark: '△', label: '貸出中', reserveurl: '' },
+          ]
+        };
+        renderBookList();
+      }, 600);
+    }
+
+    // =========================================================
+    // 8. 設定モーダル・バックアップ・ユーティリティ
+    // =========================================================
+    function openSettingsModal() {
+      document.getElementById('calilAppKeyInput').value = settings.appkey || '';
+      document.getElementById('calilSystemIdInput').value = settings.systemid || '';
+      resetConfirmPending = false;
+      document.getElementById('resetConfirmHint').classList.add('hidden');
+
+      const modal = document.getElementById('settingsModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeSettingsModal() {
+      const modal = document.getElementById('settingsModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastText').textContent = msg;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex', 'animate-fade-in');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 2400);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // =========================================================
+    // 9. イベントリスナー登録＆初期化
+    // =========================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      renderAll();
+
+      // ボトムナビ切り替え
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // モーダル開閉
+      document.getElementById('openAddModalBtn').addEventListener('click', openAddModal);
+      document.getElementById('closeBookModalBtn').addEventListener('click', closeBookModal);
+      document.getElementById('openSettingsBtn').addEventListener('click', openSettingsModal);
+      document.getElementById('closeSettingsModalBtn').addEventListener('click', closeSettingsModal);
+
+      // 背景クリックでモーダルを閉じる
+      document.getElementById('bookModal').addEventListener('click', (e) => {
+        if (e.target.id === 'bookModal') closeBookModal();
+      });
+      document.getElementById('settingsModal').addEventListener('click', (e) => {
+        if (e.target.id === 'settingsModal') closeSettingsModal();
+      });
+
+      // ステータスラジオ変更で返却期限欄を出し分け
+      document.querySelectorAll('input[name="bookStatus"]').forEach(r => {
+        r.addEventListener('change', toggleDueDateField);
+      });
+
+      // Google Books 検索
+      document.getElementById('googleSearchBtn').addEventListener('click', searchGoogleBooks);
+      document.getElementById('googleSearchInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          searchGoogleBooks();
+        }
+      });
+
+      // 本の保存
+      document.getElementById('bookForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = document.getElementById('bookIdInput').value;
+        const title = document.getElementById('bookTitleInput').value.trim();
+        if (!title) return;
+
+        const bookData = {
+          id: id || ('book-' + Date.now()),
+          title,
+          author: document.getElementById('bookAuthorInput').value.trim(),
+          isbn: document.getElementById('bookIsbnInput').value.trim(),
+          thickness: parseFloat(document.getElementById('bookThicknessInput').value) || 2.0,
+          status: document.querySelector('input[name="bookStatus"]:checked')?.value || 'tsundoku',
+          cover: document.getElementById('bookCoverInput').value.trim(),
+          dueDate: document.getElementById('bookDueDateInput').value || '',
+          createdAt: Date.now()
+        };
+
+        if (id) {
+          const idx = books.findIndex(b => b.id === id);
+          if (idx !== -1) {
+            bookData.createdAt = books[idx].createdAt;
+            books[idx] = bookData;
+          }
+          showToast('本の情報を更新しました');
+        } else {
+          books.unshift(bookData);
+          currentTab = bookData.status;
+          showToast('本を追加しました！');
+        }
+
+        saveBooks();
+        closeBookModal();
+        renderAll();
+      });
+
+      // 本の削除
+      document.getElementById('deleteBookBtn').addEventListener('click', () => {
+        const id = document.getElementById('bookIdInput').value;
+        if (!id) return;
+        books = books.filter(b => b.id !== id);
+        saveBooks();
+        closeBookModal();
+        renderAll();
+        showToast('本を削除しました');
+      });
+
+      // 設定の保存
+      document.getElementById('settingsForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        settings.appkey = document.getElementById('calilAppKeyInput').value.trim();
+        settings.systemid = document.getElementById('calilSystemIdInput').value.trim();
+        saveSettings();
+        libraryCache = {};
+        closeSettingsModal();
+        renderBookList();
+        showToast('図書館設定を保存しました');
+      });
+
+      // JSONコピー（execCommand使用）
+      document.getElementById('exportJsonBtn').addEventListener('click', () => {
+        const text = JSON.stringify(books, null, 2);
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        try {
+          document.execCommand('copy');
+          showToast('バックアップ用JSONをコピーしました');
+        } catch (err) {
+          showToast('コピーに失敗しました');
+        }
+        document.body.removeChild(textarea);
+      });
+
+      // サンプルリセット（2段階タップで誤操作防止）
+      document.getElementById('resetSampleBtn').addEventListener('click', () => {
+        if (!resetConfirmPending) {
+          resetConfirmPending = true;
+          document.getElementById('resetConfirmHint').classList.remove('hidden');
+          return;
+        }
+        books = getSampleBooks();
+        libraryCache = {};
+        saveBooks();
+        closeSettingsModal();
+        renderAll();
+        showToast('サンプルデータに戻しました');
+      });
+    });
+  </script>
+</body>
+</html>
