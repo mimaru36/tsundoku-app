@@ -17,7 +17,7 @@
 
   <style>
     /* =========================================================
-       Design Tokens & Base Reset
+       1. Design Tokens & Base Reset
        ========================================================= */
     :root {
       --bg-app: #F8FAFC;
@@ -85,7 +85,7 @@
     }
 
     /* =========================================================
-       App Shell & Header
+       2. App Shell & Header
        ========================================================= */
     .app-shell {
       max-width: 480px;
@@ -128,6 +128,12 @@
       color: var(--black);
     }
 
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
     .icon-btn {
       width: 40px;
       height: 40px;
@@ -142,12 +148,17 @@
       transition: transform 0.12s ease;
     }
 
+    .icon-btn--accent {
+      background-color: var(--yellow-soft);
+      border-color: var(--yellow-strong);
+    }
+
     .icon-btn:active {
       transform: scale(0.93);
     }
 
     /* =========================================================
-       Hero Cards (Tsundoku Tower & Library Savings)
+       3. Hero Cards (Tsundoku Tower & Library Savings)
        ========================================================= */
     .hero-card {
       position: relative;
@@ -159,24 +170,24 @@
     }
 
     .hero-card--yellow {
-      background-color: var(--yellow);
+      background: linear-gradient(135deg, #FEF08A 0%, #FDE047 55%, #FACC15 100%);
       color: var(--black);
     }
 
     .hero-card--sky {
-      background-color: var(--sky);
+      background: linear-gradient(135deg, #BAE6FD 0%, #7DD3FC 55%, #38BDF8 100%);
       color: var(--black);
     }
 
     .watermark-num {
       position: absolute;
-      right: -8px;
+      right: -6px;
       top: -14px;
       font-size: 84px;
       font-weight: 900;
-      letter-spacing: -0.05em;
       line-height: 1;
-      color: rgba(24, 24, 27, 0.06);
+      letter-spacing: -0.05em;
+      color: rgba(24, 24, 27, 0.07);
       pointer-events: none;
       user-select: none;
       white-space: nowrap;
@@ -192,25 +203,25 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
 
     .hero-pill {
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
       background-color: var(--black);
       color: #FFFFFF;
       font-size: 11px;
       font-weight: 800;
-      padding: 5px 11px;
-      border-radius: 999px;
     }
 
     .hero-count {
       font-size: 13px;
-      font-weight: 800;
-      color: rgba(24, 24, 27, 0.78);
+      font-weight: 900;
+      color: rgba(24, 24, 27, 0.8);
     }
 
     .hero-main-row {
@@ -218,7 +229,7 @@
       align-items: flex-end;
       justify-content: space-between;
       gap: 12px;
-      margin-bottom: 14px;
+      margin-bottom: 16px;
     }
 
     .hero-main-left {
@@ -228,33 +239,33 @@
     .hero-main-value {
       display: flex;
       align-items: baseline;
-      gap: 5px;
-      margin: 0 0 10px;
-    }
-
-    .hero-big-num {
-      font-size: 42px;
-      font-weight: 900;
-      letter-spacing: -0.04em;
+      gap: 4px;
       line-height: 1;
     }
 
+    .hero-big-num {
+      font-size: 46px;
+      font-weight: 900;
+      letter-spacing: -0.04em;
+    }
+
     .hero-unit {
-      font-size: 17px;
+      font-size: 18px;
       font-weight: 800;
     }
 
     .hero-compare-row {
       display: flex;
       align-items: center;
-      gap: 9px;
+      gap: 8px;
+      margin-top: 10px;
     }
 
     .hero-compare-icon {
       width: 32px;
       height: 32px;
-      border-radius: 10px;
-      background-color: rgba(255, 255, 255, 0.55);
+      border-radius: 11px;
+      background-color: rgba(255, 255, 255, 0.45);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -262,36 +273,32 @@
     }
 
     .hero-compare-label {
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 900;
-      letter-spacing: -0.02em;
     }
 
     .spine-stack {
       display: flex;
       flex-direction: column-reverse;
-      align-items: center;
+      align-items: flex-end;
       gap: 3px;
-      min-width: 56px;
-      max-height: 76px;
-      overflow: hidden;
-      padding: 4px 0 2px;
+      min-height: 54px;
+      padding-bottom: 2px;
       flex-shrink: 0;
     }
 
     .spine-bar {
       height: 7px;
-      border-radius: 3px;
+      border-radius: 4px;
       background-color: var(--black);
-      transition: width 0.25s ease;
     }
 
     .spine-bar--light {
-      background-color: rgba(255, 255, 255, 0.88);
+      background-color: rgba(255, 255, 255, 0.85);
     }
 
     .spine-bar--sky {
-      background-color: var(--sky-strong);
+      background-color: #0284C7;
     }
 
     .hero-progress-head {
@@ -301,7 +308,7 @@
       font-size: 11px;
       font-weight: 800;
       margin-bottom: 6px;
-      color: rgba(24, 24, 27, 0.78);
+      color: rgba(24, 24, 27, 0.82);
     }
 
     .hero-progress-track {
@@ -322,18 +329,17 @@
     .savings-subgrid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-      margin-top: 12px;
+      gap: 10px;
+      margin-top: 16px;
     }
 
     .savings-subbox {
-      background-color: rgba(255, 255, 255, 0.55);
-      border-radius: 14px;
-      padding: 10px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background-color: rgba(255, 255, 255, 0.52);
     }
 
     .savings-sublabel {
@@ -349,7 +355,7 @@
     }
 
     /* =========================================================
-       3-Column Summary Row
+       4. Summary Grid (Want / Borrowed / Done)
        ========================================================= */
     .summary-grid {
       display: grid;
@@ -364,7 +370,10 @@
       background-color: var(--bg-card);
       border: 1.5px solid var(--border);
       border-radius: var(--radius-lg);
-      padding: 12px;
+      padding: 14px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
       text-align: left;
       box-shadow: var(--shadow-sm);
       transition: transform 0.12s ease, border-color 0.15s ease;
@@ -376,7 +385,7 @@
 
     .summary-card--sky {
       background-color: var(--sky-soft);
-      border-color: var(--sky);
+      border-color: #BAE6FD;
     }
 
     .summary-card--active {
@@ -385,9 +394,9 @@
 
     .summary-watermark {
       position: absolute;
-      right: -4px;
+      right: 4px;
       bottom: -10px;
-      font-size: 46px;
+      font-size: 42px;
       font-weight: 900;
       line-height: 1;
       color: rgba(24, 24, 27, 0.05);
@@ -395,7 +404,6 @@
     }
 
     .summary-label {
-      display: block;
       font-size: 11px;
       font-weight: 800;
       color: var(--text-sub);
@@ -403,39 +411,34 @@
     }
 
     .summary-num {
-      display: flex;
-      align-items: baseline;
-      gap: 2px;
-      font-size: 22px;
+      font-size: 24px;
       font-weight: 900;
-      color: var(--black);
       line-height: 1.1;
+      color: var(--black);
     }
 
     .summary-unit {
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 800;
+      margin-left: 2px;
     }
 
     .summary-sub {
-      display: block;
       margin-top: 4px;
       font-size: 10px;
       font-weight: 800;
       color: var(--text-sub);
       white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
 
     /* =========================================================
-       Section Header & Borrowed Sub-Toggle
+       5. Section Header & Pill Toggle
        ========================================================= */
     .section-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 10px;
       margin-bottom: 12px;
     }
 
@@ -459,13 +462,13 @@
       align-items: center;
       justify-content: center;
       min-width: 24px;
-      height: 22px;
-      padding: 0 8px;
+      height: 24px;
+      padding: 0 7px;
       border-radius: 999px;
       background-color: var(--black);
       color: #FFFFFF;
       font-size: 11px;
-      font-weight: 800;
+      font-weight: 900;
     }
 
     .pill-toggle {
@@ -478,12 +481,11 @@
     }
 
     .pill-toggle-btn {
-      padding: 6px 13px;
+      padding: 6px 14px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 800;
       color: var(--text-sub);
-      white-space: nowrap;
       transition: background-color 0.15s ease, color 0.15s ease;
     }
 
@@ -493,7 +495,7 @@
     }
 
     /* =========================================================
-       Book Cards
+       6. Book List & Book Cards
        ========================================================= */
     .book-list {
       display: flex;
@@ -501,34 +503,66 @@
       gap: 12px;
     }
 
+    .empty-state {
+      background-color: var(--bg-card);
+      border: 1.5px dashed var(--border);
+      border-radius: var(--radius-xl);
+      padding: 36px 20px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .empty-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 16px;
+      background-color: var(--bg-app);
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .empty-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text-sub);
+    }
+
     .book-card {
       position: relative;
       background-color: var(--bg-card);
       border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 14px;
+      border-radius: var(--radius-xl);
+      padding: 16px;
       box-shadow: var(--shadow-sm);
     }
 
     .card-watermark-wrap {
       position: absolute;
       inset: 0;
-      border-radius: inherit;
       overflow: hidden;
+      border-radius: var(--radius-xl);
       pointer-events: none;
-      z-index: 0;
     }
 
     .card-watermark {
+      right: 8px;
+      top: -10px;
       font-size: 56px;
-      right: 10px;
-      top: -8px;
       color: rgba(24, 24, 27, 0.04);
     }
 
     .card-inner {
       position: relative;
       z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
     }
 
     .card-top {
@@ -539,17 +573,17 @@
 
     .book-cover {
       position: relative;
-      width: 54px;
-      height: 76px;
-      border-radius: 10px;
-      overflow: hidden;
+      width: 56px;
+      height: 80px;
+      border-radius: 12px;
       background-color: var(--yellow-soft);
       border: 1px solid rgba(24, 24, 27, 0.06);
-      flex-shrink: 0;
       display: flex;
       align-items: center;
       justify-content: center;
-      color: var(--text-sub);
+      color: rgba(24, 24, 27, 0.45);
+      overflow: hidden;
+      flex-shrink: 0;
       cursor: pointer;
     }
 
@@ -585,11 +619,8 @@
       font-weight: 900;
       line-height: 1.35;
       color: var(--black);
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
       cursor: pointer;
+      word-break: break-word;
     }
 
     .book-author {
@@ -597,18 +628,15 @@
       font-size: 12px;
       font-weight: 700;
       color: var(--text-sub);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
       cursor: pointer;
     }
 
     .book-meta-row {
-      margin-top: 7px;
       display: flex;
       align-items: center;
       flex-wrap: wrap;
-      gap: 5px;
+      gap: 6px;
+      margin-top: 7px;
     }
 
     .meta-chip {
@@ -616,21 +644,20 @@
       align-items: center;
       padding: 3px 8px;
       border-radius: 999px;
-      font-size: 10px;
-      font-weight: 800;
       background-color: #F1F5F9;
+      font-size: 11px;
+      font-weight: 800;
       color: var(--text-main);
-      white-space: nowrap;
     }
 
     .meta-chip--yellow {
       background-color: var(--yellow-soft);
-      border: 1px solid var(--yellow);
+      color: #854D0E;
     }
 
     .meta-chip--sky {
       background-color: var(--sky-soft);
-      border: 1px solid var(--sky);
+      color: #0369A1;
     }
 
     .meta-chip--warn {
@@ -648,40 +675,39 @@
       color: #047857;
     }
 
-    /* Card Dropdown Menu */
+    /* Card More Menu */
     .card-menu-wrap {
       position: relative;
       flex-shrink: 0;
     }
 
     .card-more-btn {
-      width: 28px;
-      height: 28px;
-      border-radius: 8px;
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      color: var(--text-muted);
-      transition: background-color 0.12s ease, color 0.12s ease;
+      color: var(--text-sub);
+      transition: background-color 0.15s ease;
     }
 
     .card-more-btn:active {
       background-color: #F1F5F9;
-      color: var(--black);
     }
 
     .card-dropdown {
       display: none;
       position: absolute;
       right: 0;
-      top: 32px;
-      min-width: 164px;
-      background-color: #FFFFFF;
+      top: 34px;
+      min-width: 172px;
+      background-color: var(--bg-card);
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: 16px;
       padding: 6px;
       box-shadow: var(--shadow-lg);
-      z-index: 30;
+      z-index: 40;
     }
 
     .card-dropdown.is-open {
@@ -691,21 +717,20 @@
     }
 
     .dropdown-item {
-      width: 100%;
       display: flex;
       align-items: center;
       gap: 8px;
-      padding: 8px 10px;
-      border-radius: 9px;
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 10px;
       font-size: 12px;
       font-weight: 800;
       color: var(--black);
       text-align: left;
-      transition: background-color 0.12s ease;
     }
 
     .dropdown-item:active {
-      background-color: #F1F5F9;
+      background-color: var(--bg-app);
     }
 
     .dropdown-item--danger {
@@ -718,45 +743,44 @@
       margin: 4px 6px;
     }
 
-    /* Reading Progress Bar inside Card */
+    /* Progress Bar inside Card */
     .progress-bar-btn {
       width: 100%;
-      margin-top: 12px;
       padding: 10px 12px;
       border-radius: 14px;
       background-color: var(--bg-app);
       border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
       text-align: left;
-      transition: transform 0.12s ease, border-color 0.15s ease;
+      transition: transform 0.12s ease;
     }
 
     .progress-bar-btn:active {
       transform: scale(0.985);
-      border-color: var(--black);
     }
 
     .progress-bar-btn--empty {
-      display: flex;
+      flex-direction: row;
       align-items: center;
       justify-content: center;
       gap: 6px;
       border-style: dashed;
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 800;
       color: var(--text-sub);
-      padding: 9px 12px;
     }
 
     .progress-bar-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 7px;
+      font-size: 12px;
+      font-weight: 800;
     }
 
     .progress-bar-pages {
-      font-size: 11px;
-      font-weight: 800;
       color: var(--text-sub);
     }
 
@@ -764,9 +788,8 @@
       display: inline-flex;
       align-items: center;
       gap: 2px;
-      font-size: 12px;
-      font-weight: 900;
       color: var(--black);
+      font-weight: 900;
     }
 
     .progress-bar-edit-icon {
@@ -788,15 +811,57 @@
       transition: width 0.3s ease;
     }
 
-    /* Card Footer */
+    /* Library Check Result Box */
+    .lib-result-box {
+      padding: 10px 12px;
+      border-radius: 14px;
+      background-color: var(--sky-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .lib-result-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .lib-status-badge {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      background-color: #FFFFFF;
+      color: var(--black);
+    }
+
+    .lib-status-badge--ok {
+      background-color: var(--success-soft);
+      color: #047857;
+    }
+
+    .lib-status-badge--warn {
+      background-color: var(--warn-soft);
+      color: var(--warn);
+    }
+
+    .lib-status-badge--ng {
+      background-color: #E2E8F0;
+      color: var(--text-sub);
+    }
+
+    /* Card Footer & Pill Buttons */
     .card-footer {
-      margin-top: 12px;
-      padding-top: 10px;
-      border-top: 1px solid #F1F5F9;
       display: flex;
       align-items: center;
       justify-content: flex-end;
       gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid #F1F5F9;
     }
 
     .card-footer--between {
@@ -809,18 +874,17 @@
       gap: 6px;
     }
 
-    /* Buttons */
     .pill-btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 5px;
-      padding: 8px 14px;
+      gap: 6px;
+      padding: 9px 16px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 800;
       white-space: nowrap;
-      transition: transform 0.12s ease, opacity 0.12s ease;
+      transition: transform 0.12s ease, opacity 0.15s ease;
     }
 
     .pill-btn:active {
@@ -828,7 +892,7 @@
     }
 
     .pill-btn--sm {
-      padding: 6px 12px;
+      padding: 7px 12px;
       font-size: 11px;
     }
 
@@ -844,101 +908,21 @@
 
     .pill-btn--sky {
       background-color: var(--sky-soft);
-      color: var(--black);
-      border: 1px solid var(--sky);
+      color: #0369A1;
     }
 
     .pill-btn--ghost {
-      background-color: #F8FAFC;
+      background-color: #F1F5F9;
       color: var(--black);
-      border: 1px solid var(--border);
-    }
-
-    .primary-btn {
-      width: 100%;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-      padding: 13px 16px;
-      border-radius: 16px;
-      background-color: var(--black);
-      color: #FFFFFF;
-      font-size: 14px;
-      font-weight: 900;
-      transition: transform 0.12s ease, opacity 0.15s ease;
-    }
-
-    .primary-btn:active {
-      transform: scale(0.98);
-    }
-
-    /* Library Check Box inside Want Card */
-    .lib-result-box {
-      margin-top: 10px;
-      padding: 10px 12px;
-      border-radius: 12px;
-      background-color: var(--sky-soft);
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .lib-result-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .lib-result-name {
-      font-size: 11px;
-      font-weight: 800;
-      color: var(--black);
-    }
-
-    .lib-result-note {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--text-sub);
-      line-height: 1.45;
-    }
-
-    /* Empty State */
-    .empty-state {
-      background-color: var(--bg-card);
-      border: 1.5px dashed var(--border);
-      border-radius: var(--radius-xl);
-      padding: 36px 20px;
-      text-align: center;
-    }
-
-    .empty-icon {
-      width: 48px;
-      height: 48px;
-      border-radius: 16px;
-      background-color: var(--yellow-soft);
-      color: var(--black);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 10px;
-    }
-
-    .empty-title {
-      margin: 0;
-      font-size: 14px;
-      font-weight: 800;
-      color: var(--text-sub);
     }
 
     /* =========================================================
-       Floating Add Button & Bottom Navigation
+       7. Floating Action Button & Bottom Navigation
        ========================================================= */
     .fab-btn {
       position: fixed;
       right: max(18px, calc(50% - 222px));
-      bottom: 92px;
+      bottom: 94px;
       width: 54px;
       height: 54px;
       border-radius: 18px;
@@ -948,8 +932,8 @@
       align-items: center;
       justify-content: center;
       box-shadow: var(--shadow-lg);
-      z-index: 40;
-      transition: transform 0.14s ease;
+      z-index: 45;
+      transition: transform 0.12s ease;
     }
 
     .fab-btn:active {
@@ -967,13 +951,13 @@
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       border: 1px solid var(--border);
-      border-radius: 22px;
+      border-radius: 24px;
       padding: 6px;
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 4px;
       box-shadow: var(--shadow-lg);
-      z-index: 40;
+      z-index: 50;
     }
 
     .nav-btn {
@@ -983,10 +967,10 @@
       justify-content: center;
       gap: 3px;
       padding: 8px 4px;
-      border-radius: 16px;
-      color: var(--text-sub);
-      font-size: 10px;
+      border-radius: 18px;
+      font-size: 11px;
       font-weight: 800;
+      color: var(--text-sub);
       transition: background-color 0.15s ease, color 0.15s ease;
     }
 
@@ -1006,19 +990,19 @@
     }
 
     /* =========================================================
-       Modals
+       8. Modals & Form Controls
        ========================================================= */
     .modal-overlay {
       display: none;
       position: fixed;
       inset: 0;
-      background-color: rgba(24, 24, 27, 0.52);
+      background-color: rgba(24, 24, 27, 0.48);
       backdrop-filter: blur(4px);
       -webkit-backdrop-filter: blur(4px);
       z-index: 100;
       align-items: flex-end;
       justify-content: center;
-      padding: 16px 12px 12px;
+      padding: 12px;
     }
 
     .modal-overlay.is-open {
@@ -1030,11 +1014,11 @@
       max-width: 460px;
       max-height: 88vh;
       background-color: var(--bg-card);
-      border-radius: 26px;
-      box-shadow: var(--shadow-lg);
+      border-radius: 28px;
       display: flex;
       flex-direction: column;
       overflow: hidden;
+      box-shadow: var(--shadow-lg);
     }
 
     .modal-header {
@@ -1042,16 +1026,15 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 16px 18px 12px;
+      padding: 18px 20px 14px;
       border-bottom: 1px solid #F1F5F9;
       flex-shrink: 0;
     }
 
     .modal-title {
       margin: 0;
-      font-size: 16px;
+      font-size: 17px;
       font-weight: 900;
-      color: var(--black);
     }
 
     .modal-close-btn {
@@ -1063,20 +1046,20 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      flex-shrink: 0;
     }
 
     .modal-body {
-      padding: 14px 18px 22px;
+      padding: 16px 20px 24px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
       gap: 14px;
     }
 
-    /* Form Controls & Panels */
     .panel-box {
       border-radius: 18px;
-      padding: 13px;
+      padding: 14px;
       display: flex;
       flex-direction: column;
       gap: 10px;
@@ -1103,19 +1086,18 @@
     }
 
     .panel-title {
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 900;
       color: var(--black);
     }
 
     .panel-tag {
-      font-size: 10px;
-      font-weight: 800;
-      background-color: rgba(255, 255, 255, 0.85);
-      color: var(--text-sub);
       padding: 3px 8px;
       border-radius: 999px;
-      white-space: nowrap;
+      background-color: rgba(255, 255, 255, 0.85);
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--text-sub);
     }
 
     .search-row {
@@ -1142,36 +1124,15 @@
       flex-shrink: 0;
     }
 
-    .search-submit-btn:disabled {
-      opacity: 0.5;
-    }
-
-    .status-text {
-      margin: 0;
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--text-sub);
-      line-height: 1.45;
-    }
-
-    .status-text--error {
-      color: var(--danger);
-    }
-
-    .status-text--success {
-      color: #047857;
-    }
-
     .search-results {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 8px;
       max-height: 220px;
       overflow-y: auto;
     }
 
-    .search-result-btn {
-      width: 100%;
+    .search-item {
       display: flex;
       align-items: center;
       gap: 10px;
@@ -1180,130 +1141,85 @@
       background-color: #FFFFFF;
       border: 1px solid var(--border);
       text-align: left;
+      width: 100%;
     }
 
-    .search-result-thumb {
+    .search-item-cover {
       position: relative;
-      width: 34px;
-      height: 48px;
-      border-radius: 6px;
-      overflow: hidden;
+      width: 38px;
+      height: 54px;
+      border-radius: 8px;
       background-color: var(--yellow-soft);
       display: flex;
       align-items: center;
       justify-content: center;
-      color: var(--text-sub);
+      color: var(--text-muted);
+      overflow: hidden;
       flex-shrink: 0;
     }
 
-    .search-result-info {
+    .search-item-body {
       flex: 1;
       min-width: 0;
     }
 
-    .search-result-title {
+    .search-item-title {
+      margin: 0;
       font-size: 12px;
-      font-weight: 800;
+      font-weight: 900;
       color: var(--black);
-      white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
-    .search-result-sub {
-      margin-top: 2px;
-      font-size: 10px;
+    .search-item-sub {
+      margin: 2px 0 0;
+      font-size: 11px;
       font-weight: 700;
       color: var(--text-sub);
-      white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .field-label {
       display: block;
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 800;
       color: var(--text-sub);
       margin-bottom: 5px;
     }
 
-    .field-input {
+    .field-input,
+    .field-textarea {
       width: 100%;
-      height: 42px;
-      padding: 0 12px;
+      padding: 10px 12px;
       border-radius: 13px;
-      border: 1.5px solid var(--border);
+      border: 1px solid var(--border);
       background-color: #FFFFFF;
-      font-size: 13px;
+      font-size: 14px;
       font-weight: 700;
       color: var(--black);
       outline: none;
     }
 
-    .field-input:focus {
+    .field-input:focus,
+    .field-textarea:focus {
       border-color: var(--black);
     }
 
     .field-textarea {
-      width: 100%;
       min-height: 76px;
-      padding: 10px 12px;
-      border-radius: 13px;
-      border: 1.5px solid var(--border);
-      background-color: #FFFFFF;
-      font-size: 13px;
-      font-weight: 700;
-      line-height: 1.5;
-      color: var(--black);
-      outline: none;
       resize: vertical;
-    }
-
-    .field-textarea:focus {
-      border-color: var(--black);
+      line-height: 1.55;
+      font-weight: 500;
     }
 
     .grid-2 {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
-    }
-
-    .cover-editor-row {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .cover-preview-box {
-      position: relative;
-      width: 56px;
-      height: 78px;
-      border-radius: 10px;
-      overflow: hidden;
-      background-color: var(--yellow-soft);
-      border: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--text-sub);
-      flex-shrink: 0;
-    }
-
-    .cover-controls {
-      flex: 1;
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .cover-btn-row {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
     }
 
     .status-grid {
@@ -1313,8 +1229,8 @@
     }
 
     .status-chip-btn {
-      height: 36px;
-      border-radius: 11px;
+      padding: 9px 4px;
+      border-radius: 12px;
       border: 1.5px solid var(--border);
       background-color: #FFFFFF;
       font-size: 12px;
@@ -1338,7 +1254,6 @@
       background-color: var(--sky-soft);
       font-size: 12px;
       font-weight: 800;
-      color: var(--black);
       cursor: pointer;
     }
 
@@ -1350,62 +1265,146 @@
 
     .preset-row {
       display: flex;
-      align-items: center;
       flex-wrap: wrap;
       gap: 6px;
     }
 
     .preset-btn {
-      padding: 6px 10px;
+      padding: 6px 11px;
       border-radius: 999px;
-      background-color: #F1F5F9;
+      background-color: #FFFFFF;
+      border: 1px solid var(--border);
       font-size: 11px;
       font-weight: 800;
-      color: var(--text-main);
+      color: var(--black);
     }
 
-    .preset-btn:active {
-      background-color: var(--yellow);
+    .primary-btn {
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 16px;
+      border-radius: 16px;
+      background-color: var(--black);
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 900;
+      transition: transform 0.12s ease, opacity 0.15s ease;
     }
 
-    /* Quick Progress Modal */
+    .primary-btn:active {
+      transform: scale(0.98);
+    }
+
+    .primary-btn:disabled {
+      opacity: 0.55;
+    }
+
+    .submit-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .status-text {
+      margin: 0;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.5;
+      color: var(--text-sub);
+    }
+
+    .status-text--error {
+      color: var(--danger);
+    }
+
+    .status-text--success {
+      color: #047857;
+    }
+
+    /* Cover Editor */
+    .cover-editor-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .cover-preview-box {
+      position: relative;
+      width: 60px;
+      height: 84px;
+      border-radius: 12px;
+      background-color: var(--yellow-soft);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .cover-controls {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .cover-btn-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* =========================================================
+       9. Quick Progress Modal
+       ========================================================= */
     .quick-bar-stage {
       background-color: var(--bg-app);
       border: 1px solid var(--border);
       border-radius: 18px;
-      padding: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
 
     .quick-book-title {
-      margin: 0 0 8px;
-      font-size: 13px;
+      margin: 0;
+      font-size: 14px;
       font-weight: 900;
       color: var(--black);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .quick-bar-readout {
       display: flex;
       align-items: baseline;
       justify-content: space-between;
-      margin-bottom: 8px;
     }
 
     .quick-bar-pct {
-      font-size: 28px;
+      font-size: 30px;
       font-weight: 900;
       letter-spacing: -0.03em;
-      color: var(--black);
     }
 
     .quick-bar-pages {
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 800;
       color: var(--text-sub);
     }
 
     .quick-bar-track {
       width: 100%;
-      height: 10px;
+      height: 12px;
       border-radius: 999px;
       background-color: #E2E8F0;
       overflow: hidden;
@@ -1414,12 +1413,14 @@
     .quick-bar-fill {
       height: 100%;
       border-radius: 999px;
-      transition: width 0.15s ease;
+      background-color: var(--yellow-strong);
+      transition: width 0.2s ease;
     }
 
     .page-range-slider {
       width: 100%;
       accent-color: var(--black);
+      height: 6px;
     }
 
     .step-btn-grid {
@@ -1429,35 +1430,24 @@
     }
 
     .step-btn {
-      height: 38px;
+      padding: 10px 6px;
       border-radius: 12px;
       background-color: #F1F5F9;
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 900;
       color: var(--black);
     }
 
-    .step-btn:active {
-      background-color: var(--yellow);
-    }
-
-    .submit-row {
-      display: grid;
-      grid-template-columns: 1fr 1.2fr;
-      gap: 8px;
-    }
-
-    /* Barcode Scanner Modal */
+    /* =========================================================
+       10. Barcode Scanner Modal
+       ========================================================= */
     .camera-stage {
       position: relative;
       width: 100%;
       aspect-ratio: 4 / 3;
-      background-color: #09090B;
       border-radius: 18px;
       overflow: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      background-color: #09090B;
     }
 
     .camera-video {
@@ -1470,71 +1460,69 @@
     .camera-guide {
       position: absolute;
       inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       pointer-events: none;
+    }
+
+    .camera-guide-frame {
+      width: 82%;
+      height: 44%;
+      border: 2.5px solid var(--yellow);
+      border-radius: 14px;
+      box-shadow: 0 0 0 999px rgba(0, 0, 0, 0.35);
       display: flex;
       align-items: center;
       justify-content: center;
     }
 
-    .camera-guide-frame {
-      width: 78%;
-      height: 44%;
-      border: 2.5px solid var(--yellow);
-      border-radius: 14px;
-      box-shadow: 0 0 0 999px rgba(9, 9, 11, 0.48);
-      position: relative;
-    }
-
     .camera-guide-line {
-      position: absolute;
-      left: 8%;
-      right: 8%;
-      top: 50%;
+      width: 90%;
       height: 2px;
-      background-color: var(--yellow);
-      opacity: 0.9;
+      background-color: rgba(253, 224, 71, 0.85);
     }
 
     .camera-reader-box {
       width: 100%;
-      min-height: 240px;
-      background-color: #09090B;
-      border-radius: 18px;
+      border-radius: 16px;
       overflow: hidden;
     }
 
     /* =========================================================
-       Book Detail Modal & Reading Log Timeline
+       11. Book Detail & Reading Log Timeline
        ========================================================= */
     .detail-header-actions {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
     }
 
     .detail-hero {
       display: flex;
       align-items: flex-start;
       gap: 14px;
+      padding: 14px;
+      border-radius: 18px;
+      background-color: var(--bg-app);
+      border: 1px solid var(--border);
     }
 
     .detail-cover {
       position: relative;
-      width: 72px;
-      height: 102px;
+      width: 64px;
+      height: 92px;
       border-radius: 12px;
-      overflow: hidden;
       background-color: var(--yellow-soft);
-      border: 1px solid rgba(24, 24, 27, 0.08);
-      flex-shrink: 0;
       display: flex;
       align-items: center;
       justify-content: center;
-      color: var(--text-sub);
-      box-shadow: var(--shadow-sm);
+      color: var(--text-muted);
+      overflow: hidden;
+      flex-shrink: 0;
     }
 
-    .detail-meta {
+    .detail-info {
       flex: 1;
       min-width: 0;
     }
@@ -1544,8 +1532,6 @@
       font-size: 16px;
       font-weight: 900;
       line-height: 1.35;
-      color: var(--black);
-      word-break: break-word;
     }
 
     .detail-author {
@@ -1555,87 +1541,71 @@
       color: var(--text-sub);
     }
 
-    .detail-chips {
-      margin-top: 8px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
-    }
-
     .timeline-section-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
       margin-top: 2px;
     }
 
     .timeline-section-title {
       margin: 0;
-      font-size: 14px;
+      font-size: 15px;
       font-weight: 900;
-      color: var(--black);
-      display: inline-flex;
+      display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
     }
 
     .timeline-list {
       position: relative;
+      padding-left: 18px;
       display: flex;
       flex-direction: column;
       gap: 12px;
-      padding-left: 20px;
     }
 
     .timeline-list::before {
       content: '';
       position: absolute;
-      left: 6px;
-      top: 10px;
-      bottom: 10px;
+      left: 5px;
+      top: 8px;
+      bottom: 8px;
       width: 2px;
       background-color: var(--border);
-      border-radius: 999px;
     }
 
     .timeline-item {
       position: relative;
-      background-color: var(--bg-app);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 12px;
     }
 
     .timeline-dot {
       position: absolute;
-      left: -19px;
-      top: 16px;
-      width: 12px;
-      height: 12px;
-      border-radius: 999px;
-      background-color: var(--yellow-strong);
-      border: 2.5px solid #FFFFFF;
-      box-shadow: 0 0 0 1.5px var(--black);
+      left: -17px;
+      top: 14px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background-color: var(--black);
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 0 0 2px var(--yellow);
     }
 
-    .timeline-dot--sky {
-      background-color: var(--sky-strong);
+    .timeline-card {
+      background-color: var(--bg-app);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
     }
 
-    .timeline-item-head {
+    .timeline-card-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 6px;
-    }
-
-    .timeline-item-meta {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 6px;
     }
 
     .timeline-date {
@@ -1644,30 +1614,24 @@
       color: var(--text-sub);
     }
 
-    .timeline-page-badge {
-      display: inline-flex;
+    .timeline-badges {
+      display: flex;
       align-items: center;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background-color: var(--black);
-      color: #FFFFFF;
-      font-size: 10px;
-      font-weight: 800;
+      flex-wrap: wrap;
+      gap: 6px;
     }
 
-    .timeline-delta-badge {
-      display: inline-flex;
-      align-items: center;
-      padding: 2px 7px;
-      border-radius: 999px;
-      background-color: var(--yellow-soft);
-      border: 1px solid var(--yellow);
+    .timeline-memo {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 1.65;
       color: var(--black);
-      font-size: 10px;
-      font-weight: 800;
+      white-space: pre-wrap;
+      word-break: break-word;
     }
 
-    .timeline-delete-btn {
+    .timeline-del-btn {
       width: 26px;
       height: 26px;
       border-radius: 8px;
@@ -1675,22 +1639,6 @@
       align-items: center;
       justify-content: center;
       color: var(--text-muted);
-      flex-shrink: 0;
-    }
-
-    .timeline-delete-btn:active {
-      background-color: var(--danger-soft);
-      color: var(--danger);
-    }
-
-    .timeline-memo {
-      margin: 0;
-      font-size: 13px;
-      font-weight: 700;
-      line-height: 1.55;
-      color: var(--black);
-      white-space: pre-wrap;
-      word-break: break-word;
     }
 
     .timeline-empty {
@@ -1704,7 +1652,226 @@
       line-height: 1.6;
     }
 
-    /* Toast */
+    /* =========================================================
+       12. AI Reading Partner Modal
+       ========================================================= */
+    .ai-tab-bar {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      background-color: #E2E8F0;
+      border-radius: 14px;
+      padding: 3px;
+      gap: 4px;
+    }
+
+    .ai-tab-btn {
+      padding: 9px 10px;
+      border-radius: 11px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-sub);
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .ai-tab-btn.is-active {
+      background-color: var(--black);
+      color: #FFFFFF;
+    }
+
+    .ai-intro {
+      margin: 0;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.6;
+      color: var(--text-sub);
+    }
+
+    .ai-rec-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .ai-rec-card {
+      background-color: var(--bg-app);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .ai-rec-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 900;
+      line-height: 1.35;
+      color: var(--black);
+    }
+
+    .ai-rec-author {
+      margin: 2px 0 0;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    .ai-rec-reason {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 1.65;
+      color: var(--text-main);
+    }
+
+    .ai-rec-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      padding-top: 4px;
+    }
+
+    .ai-answer-box {
+      background-color: var(--bg-app);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .ai-answer-text {
+      margin: 0;
+      font-size: 13.5px;
+      font-weight: 500;
+      line-height: 1.75;
+      color: var(--black);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .ai-answer-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    .ai-ocr-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .ai-ocr-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 10px;
+      border-radius: 12px;
+      background-color: #FFFFFF;
+      border: 1px solid rgba(24, 24, 27, 0.12);
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--black);
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    .ai-ocr-btn:active {
+      transform: scale(0.96);
+    }
+
+    .ai-ocr-btn:disabled {
+      opacity: 0.55;
+    }
+
+    .ai-ocr-preview {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background-color: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(24, 24, 27, 0.08);
+    }
+
+    .ai-ocr-preview-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .ai-ocr-thumb {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      object-fit: cover;
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+    }
+
+    .ai-ocr-preview-text {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-sub);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .ai-context-chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background-color: var(--sky-soft);
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--black);
+    }
+
+    .ai-loading-box {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 20px 14px;
+      border-radius: 16px;
+      background-color: var(--bg-app);
+      border: 1px dashed var(--border);
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-sub);
+    }
+
+    .ai-spinner {
+      width: 16px;
+      height: 16px;
+      border: 2.5px solid var(--border);
+      border-top-color: var(--black);
+      border-radius: 50%;
+      animation: aiSpin 0.8s linear infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes aiSpin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* =========================================================
+       13. Toast
+       ========================================================= */
     .toast {
       position: fixed;
       left: 50%;
@@ -1747,12 +1914,21 @@
         <h1 class="brand-title">TSUNDOKU</h1>
       </div>
 
-      <button id="openSettingsBtn" type="button" class="icon-btn" aria-label="設定を開く">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="3" />
-          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
-        </svg>
-      </button>
+      <div class="header-actions">
+        <button id="openAiPartnerBtn" type="button" class="icon-btn icon-btn--accent" aria-label="読書パートナーを開く" title="選書・難しい言葉の解説">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z" />
+            <path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z" />
+          </svg>
+        </button>
+
+        <button id="openSettingsBtn" type="button" class="icon-btn" aria-label="設定を開く">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+        </button>
+      </div>
     </header>
 
     <!-- Hero 1: Tsundoku Tower -->
@@ -2128,6 +2304,11 @@
             <div id="prefSearchResults" class="search-results is-hidden"></div>
           </div>
 
+          <div>
+            <label for="geminiApiKeyInput" class="field-label">Gemini APIキー（読書パートナー用）</label>
+            <input id="geminiApiKeyInput" type="password" placeholder="AIza... を入力" class="field-input" />
+          </div>
+
           <button type="submit" class="primary-btn">設定を保存</button>
         </form>
 
@@ -2263,6 +2444,14 @@
         <!-- Progress Bar in Detail -->
         <div id="detailProgressWrap"></div>
 
+        <!-- Ask Reading Partner from Book Detail -->
+        <button id="detailAskAiBtn" type="button" class="pill-btn pill-btn--sky" style="width:100%;padding:10px 14px;border-radius:14px;">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+          </svg>
+          この本の難しい言葉・一文をやさしく解説してもらう
+        </button>
+
         <!-- Add Reading Log Form -->
         <form id="readingLogForm" class="panel-box panel-box--yellow">
           <div class="panel-head">
@@ -2302,6 +2491,135 @@
     </div>
   </div>
 
+  <!-- =========================================================
+       Modal 6: AI Reading Partner (Selection & Gentle Explanation)
+       ========================================================= -->
+  <div id="aiPartnerModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="aiPartnerModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 id="aiPartnerModalTitle" class="modal-title">読書パートナー</h3>
+        <button id="closeAiPartnerModalBtn" type="button" class="modal-close-btn" aria-label="閉じる">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Mode Switcher -->
+        <div class="ai-tab-bar" role="tablist" aria-label="読書パートナーの機能切替">
+          <button id="aiTabRecommendBtn" type="button" class="ai-tab-btn is-active" data-ai-tab="recommend">穏やかな選書</button>
+          <button id="aiTabExplainBtn" type="button" class="ai-tab-btn" data-ai-tab="explain">難しい言葉を聞く</button>
+        </div>
+
+        <!-- Tab 1: Gentle Book Recommendation -->
+        <div id="aiRecommendPanel" style="display:flex;flex-direction:column;gap:12px;">
+          <p class="ai-intro">今の気分や気になっているテーマを教えてください。あなたの好みに寄り添う実在の本を3冊ご提案します。</p>
+
+          <form id="aiRecommendForm" class="panel-box panel-box--yellow">
+            <div class="panel-head">
+              <span class="panel-title">今の気分・テーマ</span>
+              <span class="panel-tag">3冊提案</span>
+            </div>
+
+            <div class="preset-row">
+              <button type="button" class="preset-btn" data-mood-preset="少し立ち止まって、自分の気持ちや日々を静かに見つめ直したい">心を整えたい</button>
+              <button type="button" class="preset-btn" data-mood-preset="いつもの当たり前をやさしく揺さぶり、物事の受け止め方を広げたい">視点を広げたい</button>
+              <button type="button" class="preset-btn" data-mood-preset="夜の静かな時間に、ゆっくり味わえる余韻のある本を読みたい">静かな夜に</button>
+              <button type="button" class="preset-btn" data-mood-preset="人間関係や暮らしについて、押しつけがましくない本音に触れたい">暮らしと人</button>
+            </div>
+
+            <textarea id="aiMoodInput" class="field-textarea" placeholder="例：少し疲れていて、説教くさくなく静かに視点を変えてくれるエッセイや人文書が読みたい"></textarea>
+
+            <label class="checkbox-row" style="background-color:rgba(255,255,255,0.72);">
+              <span>本棚の本（読了・積読など）も好みに反映する</span>
+              <input id="aiUseShelfInput" type="checkbox" checked />
+            </label>
+
+            <button id="runAiRecommendBtn" type="submit" class="primary-btn" style="padding:11px 14px;border-radius:13px;font-size:13px;">3冊を提案してもらう</button>
+          </form>
+
+          <div id="aiRecommendLoading" class="ai-loading-box is-hidden">
+            <span class="ai-spinner" aria-hidden="true"></span>
+            <span>今の気分に合う本を静かに選んでいます...</span>
+          </div>
+
+          <p id="aiRecommendError" class="status-text status-text--error is-hidden"></p>
+          <div id="aiRecommendResults" class="ai-rec-list"></div>
+        </div>
+
+        <!-- Tab 2: Gentle Explanation for Difficult Terms / Passages -->
+        <div id="aiExplainPanel" class="is-hidden" style="display:flex;flex-direction:column;gap:12px;">
+          <p class="ai-intro">専門用語や少し硬く感じる一文を、日常の感覚に引き寄せて静かに噛み砕いてお伝えします。</p>
+
+          <div id="aiExplainContextWrap" class="ai-context-chip is-hidden">
+            <span id="aiExplainContextText">対象の本：</span>
+            <button id="clearAiExplainContextBtn" type="button" class="pill-btn pill-btn--sm pill-btn--ghost" style="padding:3px 8px;">解除</button>
+          </div>
+
+          <form id="aiExplainForm" class="panel-box panel-box--sky">
+            <div class="panel-head">
+              <span class="panel-title">専門用語・難解な一文</span>
+              <span class="panel-tag">カメラ読取対応</span>
+            </div>
+
+            <!-- Camera & Photo OCR Inputs -->
+            <input id="aiExplainCameraInput" type="file" accept="image/*" capture="environment" class="is-hidden" />
+            <input id="aiExplainPhotoInput" type="file" accept="image/*" class="is-hidden" />
+
+            <div class="ai-ocr-row">
+              <button id="aiExplainCameraBtn" type="button" class="ai-ocr-btn">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                  <circle cx="12" cy="13" r="4" />
+                </svg>
+                カメラで撮る
+              </button>
+              <button id="aiExplainPhotoBtn" type="button" class="ai-ocr-btn">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                  <circle cx="8.5" cy="8.5" r="1.5" />
+                  <polyline points="21 15 16 10 5 21" />
+                </svg>
+                写真から選ぶ
+              </button>
+            </div>
+
+            <div id="aiExplainOcrPreview" class="ai-ocr-preview is-hidden">
+              <div class="ai-ocr-preview-left">
+                <img id="aiExplainOcrThumb" src="" alt="読み込んだ写真" class="ai-ocr-thumb" />
+                <span id="aiExplainOcrPreviewText" class="ai-ocr-preview-text">写真を読み込みました</span>
+              </div>
+              <button id="aiExplainOcrClearBtn" type="button" class="pill-btn pill-btn--sm pill-btn--ghost" style="padding:4px 9px;">クリア</button>
+            </div>
+
+            <p id="aiExplainOcrStatus" class="status-text is-hidden"></p>
+
+            <textarea id="aiExplainInput" class="field-textarea" style="min-height:92px;" placeholder="例：「認知的不協和」「間主観性」、またはカメラで撮った一文がここに入ります"></textarea>
+
+            <button id="runAiExplainBtn" type="submit" class="primary-btn" style="padding:11px 14px;border-radius:13px;font-size:13px;">噛み砕いて説明してもらう</button>
+          </form>
+
+          <div id="aiExplainLoading" class="ai-loading-box is-hidden">
+            <span class="ai-spinner" aria-hidden="true"></span>
+            <span>言葉をていねいにほぐしています...</span>
+          </div>
+
+          <p id="aiExplainError" class="status-text status-text--error is-hidden"></p>
+
+          <div id="aiExplainAnswerBox" class="ai-answer-box is-hidden">
+            <p id="aiExplainAnswerText" class="ai-answer-text"></p>
+            <div class="ai-answer-actions">
+              <button id="copyAiExplainBtn" type="button" class="pill-btn pill-btn--sm pill-btn--ghost">コピー</button>
+              <button id="saveExplainToLogBtn" type="button" class="pill-btn pill-btn--sm pill-btn--black is-hidden">読書ログにメモする</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast -->
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
@@ -2330,13 +2648,20 @@
       let books = [];
       let settings = {
         calilApiKey: '',
-        calilSystemIds: ''
+        calilSystemIds: '',
+        geminiApiKey: ''
       };
       let currentTab = 'tsundoku';
       let borrowedView = 'current';
       let openMenuBookId = null;
       let libraryCheckCache = {};
       let toastTimer = null;
+
+      // AI Partner State
+      let aiActiveTab = 'recommend';
+      let aiContextBookId = '';
+      let lastAiExplainQuery = '';
+      let lastAiExplainAnswer = '';
 
       // Barcode Scanner State
       let barcodeStream = null;
@@ -2401,10 +2726,32 @@
         return dateStr;
       }
 
+      function getStatusLabel(status) {
+        if (status === 'tsundoku') return '積読';
+        if (status === 'want') return '気になる';
+        if (status === 'borrowed') return '借りてる';
+        if (status === 'done') return '読了';
+        if (status === 'returned') return '返却済';
+        return '積読';
+      }
+
       function normalizeIsbn(raw) {
         const digits = String(raw || '').replace(/[^0-9Xx]/g, '').toUpperCase();
         if (digits.length === 13 || digits.length === 10) return digits;
         return '';
+      }
+
+      function isbn10To13(isbn10) {
+        const clean = String(isbn10 || '').replace(/[^0-9Xx]/g, '').toUpperCase();
+        if (clean.length !== 10) return '';
+        const core = '978' + clean.slice(0, 9);
+        if (!/^\d{12}$/.test(core)) return '';
+        let sum = 0;
+        for (let i = 0; i < 12; i++) {
+          sum += parseInt(core[i], 10) * (i % 2 === 0 ? 1 : 3);
+        }
+        const check = (10 - (sum % 10)) % 10;
+        return core + String(check);
       }
 
       function normalizeCoverUrl(url) {
@@ -2506,8 +2853,38 @@
         });
       }
 
+      function resizeImageToDataUrl(file, maxEdge, quality) {
+        return new Promise(function (resolve, reject) {
+          const reader = new FileReader();
+          reader.onload = function (ev) {
+            const img = new Image();
+            img.onload = function () {
+              let w = img.width;
+              let h = img.height;
+              if (w > h && w > maxEdge) {
+                h = Math.round((h * maxEdge) / w);
+                w = maxEdge;
+              } else if (h >= w && h > maxEdge) {
+                w = Math.round((w * maxEdge) / h);
+                h = maxEdge;
+              }
+              const canvas = document.createElement('canvas');
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0, w, h);
+              resolve(canvas.toDataURL('image/jpeg', quality || 0.78));
+            };
+            img.onerror = reject;
+            img.src = ev.target.result;
+          };
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+      }
+
       // =========================================================
-      // 3. Persistence
+      // 3. Persistence & Backup
       // =========================================================
       function getSampleBooks() {
         return [
@@ -2618,8 +2995,44 @@
         }
       }
 
+      function exportBooksJson() {
+        try {
+          const blob = new Blob([JSON.stringify({ books: books, exportedAt: new Date().toISOString() }, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'tsundoku-backup-' + getTodayStr(0) + '.json';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast('バックアップを書き出しました');
+        } catch (e) {
+          showToast('エクスポートに失敗しました');
+        }
+      }
+
+      function importBooksJson(file) {
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            const list = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.books) ? parsed.books : null);
+            if (!list) throw new Error('Invalid JSON');
+            books = list;
+            saveBooks();
+            renderAll();
+            closeSettingsModal();
+            showToast(list.length + '冊のデータを読み込みました');
+          } catch (e) {
+            showToast('JSONファイルの形式が正しくありません');
+          }
+        };
+        reader.readAsText(file);
+      }
+
       // =========================================================
-      // 4. Rendering
+      // 4. Main Rendering
       // =========================================================
       function renderAll() {
         renderHero();
@@ -3064,6 +3477,7 @@
       function openSettingsModal() {
         byId('calilApiKeyInput').value = settings.calilApiKey || '';
         byId('calilSystemIdsInput').value = settings.calilSystemIds || '';
+        byId('geminiApiKeyInput').value = settings.geminiApiKey || '';
         byId('prefSearchStatus').classList.add('is-hidden');
         byId('prefSearchResults').classList.add('is-hidden');
         byId('settingsModal').classList.add('is-open');
@@ -3126,46 +3540,40 @@
       // =========================================================
       // 6. Quick Reading Progress Modal
       // =========================================================
-      function updateQuickBarPreview() {
-        const curInput = byId('quickCurrentPageInput');
-        const totalInput = byId('quickTotalPagesInput');
-        const slider = byId('quickPageSlider');
-        const pctEl = byId('quickBarPct');
-        const pagesEl = byId('quickBarPages');
-        const fillEl = byId('quickBarFill');
-
-        const cur = Math.max(0, parseInt(curInput.value, 10) || 0);
-        const total = Math.max(0, parseInt(totalInput.value, 10) || 0);
-        const sliderMax = total > 0 ? total : Math.max(300, cur);
-
-        slider.max = sliderMax;
-        slider.value = Math.min(cur, sliderMax);
-
-        const pct = total > 0 ? Math.min(100, Math.max(0, Math.round((cur / total) * 100))) : 0;
-        pctEl.textContent = pct + '%';
-        pagesEl.textContent = cur + ' / ' + total + ' P';
-        fillEl.style.width = pct + '%';
-      }
-
       function openPageProgressModal(bookId) {
         const book = books.find(function (b) { return b.id === bookId; });
         if (!book) return;
-
         byId('quickBookIdInput').value = book.id;
         byId('quickBookTitle').textContent = book.title || '';
-        byId('quickCurrentPageInput').value = book.currentPage || 0;
-        byId('quickTotalPagesInput').value = book.totalPages || '';
-
-        const isBorrowed = (book.status === 'borrowed');
-        byId('quickBarFill').style.backgroundColor = isBorrowed ? 'var(--sky-strong)' : 'var(--yellow-strong)';
-        byId('quickCompleteBtn').textContent = isBorrowed ? '返却（読了）' : '読了にする';
-
+        byId('quickTotalPagesInput').value = book.totalPages > 0 ? book.totalPages : '';
+        byId('quickCurrentPageInput').value = book.currentPage > 0 ? book.currentPage : 0;
+        byId('quickCompleteBtn').textContent = book.status === 'borrowed' ? '返却（読了）' : '読了にする';
         updateQuickBarPreview();
         byId('pageProgressModal').classList.add('is-open');
       }
 
       function closePageProgressModal() {
         byId('pageProgressModal').classList.remove('is-open');
+      }
+
+      function updateQuickBarPreview() {
+        const bookId = byId('quickBookIdInput').value;
+        const book = books.find(function (b) { return b.id === bookId; });
+        const total = Math.max(0, parseInt(byId('quickTotalPagesInput').value, 10) || 0);
+        let cur = Math.max(0, parseInt(byId('quickCurrentPageInput').value, 10) || 0);
+        if (total > 0 && cur > total) cur = total;
+
+        const slider = byId('quickPageSlider');
+        slider.max = total > 0 ? total : Math.max(300, cur);
+        slider.value = cur;
+
+        const pct = total > 0 ? Math.min(100, Math.round((cur / total) * 100)) : 0;
+        byId('quickBarPct').textContent = pct + '%';
+        byId('quickBarPages').textContent = cur + ' / ' + (total || '未設定') + ' P';
+
+        const fill = byId('quickBarFill');
+        fill.style.width = pct + '%';
+        fill.style.backgroundColor = (book && book.status === 'borrowed') ? 'var(--sky-strong)' : 'var(--yellow-strong)';
       }
 
       function saveQuickPageProgress() {
@@ -3189,14 +3597,12 @@
         const bookId = byId('quickBookIdInput').value;
         const book = books.find(function (b) { return b.id === bookId; });
         if (!book) return;
-
         const total = Math.max(0, parseInt(byId('quickTotalPagesInput').value, 10) || 0);
         if (total > 0) {
           book.totalPages = total;
           book.currentPage = total;
         }
         closePageProgressModal();
-
         if (book.status === 'borrowed') {
           returnLibraryBook(book.id, 'done');
         } else {
@@ -3205,169 +3611,122 @@
       }
 
       // =========================================================
-      // 7. Book Detail Modal & Reading Log Timeline
+      // 7. Book Detail & Reading Log Timeline
       // =========================================================
-      function getStatusLabel(status) {
-        if (status === 'tsundoku') return '積読';
-        if (status === 'want') return '気になる';
-        if (status === 'borrowed') return '借りてる';
-        if (status === 'done') return '読了';
-        if (status === 'returned') return '返却済';
-        return '';
+      function openBookDetailModal(bookId) {
+        const book = books.find(function (b) { return b.id === bookId; });
+        if (!book) return;
+        byId('detailBookIdInput').value = book.id;
+        byId('logDateInput').value = getTodayStr(0);
+        byId('logPageInput').value = book.currentPage > 0 ? book.currentPage : '';
+        byId('logMemoInput').value = '';
+        renderBookDetail(book.id);
+        byId('bookDetailModal').classList.add('is-open');
+      }
+
+      function closeBookDetailModal() {
+        byId('bookDetailModal').classList.remove('is-open');
       }
 
       function renderBookDetail(bookId) {
         const book = books.find(function (b) { return b.id === bookId; });
         if (!book) return;
 
-        byId('detailBookIdInput').value = book.id;
-
-        const heroWrap = byId('detailHeroWrap');
         const normalizedCover = normalizeCoverUrl(book.cover) || getNdlThumbnailUrl(book.isbn);
-        const bookIsbn13 = normalizeIsbn(book.isbn);
+        const isbn13 = normalizeIsbn(book.isbn);
 
         const chips = [];
-        const statusLabel = getStatusLabel(book.status);
-        if (statusLabel) {
-          const chipCls = book.status === 'borrowed' ? 'meta-chip--sky' : (book.status === 'tsundoku' ? 'meta-chip--yellow' : (book.status === 'done' ? 'meta-chip--success' : ''));
-          chips.push('<span class="meta-chip ' + chipCls + '">' + escapeHtml(statusLabel) + '</span>');
-        }
+        chips.push('<span class="meta-chip meta-chip--yellow">' + escapeHtml(getStatusLabel(book.status)) + '</span>');
         if (parseInt(book.price, 10) > 0) {
           chips.push('<span class="meta-chip">¥' + parseInt(book.price, 10).toLocaleString() + '</span>');
         }
-        if (parseFloat(book.thickness) > 0) {
-          chips.push('<span class="meta-chip">' + (parseFloat(book.thickness) || 2.0).toFixed(1) + ' cm</span>');
-        }
-        if (book.status === 'borrowed' && book.dueDate) {
-          chips.push('<span class="meta-chip meta-chip--sky">期限 ' + escapeHtml(formatShortDate(book.dueDate)) + '</span>');
-        }
-        if (book.finishedDate) {
-          chips.push('<span class="meta-chip meta-chip--success">読了 ' + escapeHtml(formatShortDate(book.finishedDate)) + '</span>');
+        if (book.totalPages > 0) {
+          chips.push('<span class="meta-chip">' + book.totalPages + ' P</span>');
         }
 
+        const heroWrap = byId('detailHeroWrap');
         heroWrap.innerHTML =
           '<div class="detail-cover">' +
-            '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+            '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
               '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />' +
               '<path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />' +
             '</svg>' +
             (normalizedCover
-              ? '<img src="' + escapeHtml(normalizedCover) + '" alt="" class="book-cover-img" data-isbn="' + escapeHtml(bookIsbn13) + '" referrerpolicy="no-referrer" />'
+              ? '<img src="' + escapeHtml(normalizedCover) + '" alt="" class="book-cover-img" data-isbn="' + escapeHtml(isbn13) + '" referrerpolicy="no-referrer" />'
               : '') +
           '</div>' +
-          '<div class="detail-meta">' +
+          '<div class="detail-info">' +
             '<h4 class="detail-title">' + escapeHtml(book.title) + '</h4>' +
             (book.author ? '<p class="detail-author">' + escapeHtml(book.author) + '</p>' : '') +
-            '<div class="detail-chips">' + chips.join('') + '</div>' +
+            '<div class="book-meta-row">' + chips.join('') + '</div>' +
           '</div>';
         bindCoverImages(heroWrap);
 
-        // Progress Bar in Detail
-        const progressWrap = byId('detailProgressWrap');
+        const progWrap = byId('detailProgressWrap');
         const total = parseInt(book.totalPages, 10) || 0;
         const cur = Math.min(total || 9999, Math.max(0, parseInt(book.currentPage, 10) || 0));
         if (total > 0) {
-          const pct = Math.min(100, Math.max(0, Math.round((cur / total) * 100)));
+          const pct = Math.min(100, Math.round((cur / total) * 100));
           const fillColor = book.status === 'borrowed' ? 'var(--sky-strong)' : 'var(--yellow-strong)';
-          progressWrap.innerHTML =
-            '<button type="button" class="progress-bar-btn" style="margin-top:0;" id="detailOpenPageBtn">' +
+          progWrap.innerHTML =
+            '<button type="button" class="progress-bar-btn" id="detailProgressTrigger">' +
               '<div class="progress-bar-head">' +
                 '<span class="progress-bar-pages">' + cur + ' / ' + total + ' P</span>' +
-                '<span class="progress-bar-right">' + pct + '%' +
-                  '<span class="progress-bar-edit-icon"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></span>' +
-                '</span>' +
+                '<span class="progress-bar-right">' + pct + '%</span>' +
               '</div>' +
               '<div class="progress-bar-track"><div class="progress-bar-fill" style="width:' + pct + '%;background-color:' + fillColor + ';"></div></div>' +
             '</button>';
         } else {
-          progressWrap.innerHTML =
-            '<button type="button" class="progress-bar-btn progress-bar-btn--empty" style="margin-top:0;" id="detailOpenPageBtn">' +
-              '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>' +
-              '総ページ数を設定する' +
+          progWrap.innerHTML =
+            '<button type="button" class="progress-bar-btn progress-bar-btn--empty" id="detailProgressTrigger">' +
+              'ページ数を設定して進捗バーを表示' +
             '</button>';
         }
+        onEl(byId('detailProgressTrigger'), 'click', function () {
+          openPageProgressModal(book.id);
+        });
 
-        const detailPageBtn = byId('detailOpenPageBtn');
-        if (detailPageBtn) {
-          detailPageBtn.addEventListener('click', function () {
-            openPageProgressModal(book.id);
-          });
-        }
-
-        // Timeline Rendering (newest first)
         const logs = Array.isArray(book.logs) ? book.logs.slice() : [];
         logs.sort(function (a, b) {
-          const dateCmp = String(b.date || '').localeCompare(String(a.date || ''));
-          if (dateCmp !== 0) return dateCmp;
+          if (a.date !== b.date) return (b.date || '').localeCompare(a.date || '');
           return (b.createdAt || 0) - (a.createdAt || 0);
         });
 
         byId('detailLogCountBadge').textContent = logs.length;
-        const timelineContainer = byId('detailTimelineContainer');
+        const container = byId('detailTimelineContainer');
 
         if (logs.length === 0) {
-          timelineContainer.innerHTML =
-            '<div class="timeline-empty">まだ読書ログがありません。<br />読んだページ数や気になったフレーズを残してみましょう！</div>';
+          container.innerHTML = '<div class="timeline-empty">まだ読書ログがありません。<br/>上のフォームから読んだページやメモを残してみましょう。</div>';
           return;
         }
 
-        const dotCls = book.status === 'borrowed' ? 'timeline-dot timeline-dot--sky' : 'timeline-dot';
         const itemsHtml = logs.map(function (log, idx) {
           const pageVal = parseInt(log.page, 10) || 0;
-          let deltaHtml = '';
-          if (pageVal > 0) {
-            for (let j = idx + 1; j < logs.length; j++) {
-              const prevPage = parseInt(logs[j].page, 10) || 0;
-              if (prevPage > 0) {
-                const diff = pageVal - prevPage;
-                if (diff > 0) {
-                  deltaHtml = '<span class="timeline-delta-badge">+' + diff + 'P</span>';
-                }
-                break;
-              }
-            }
-          }
+          const prevLog = logs[idx + 1];
+          const prevPage = prevLog ? (parseInt(prevLog.page, 10) || 0) : 0;
+          const delta = (pageVal > 0 && prevPage > 0 && pageVal > prevPage) ? (pageVal - prevPage) : 0;
 
           return (
             '<div class="timeline-item">' +
-              '<span class="' + dotCls + '" aria-hidden="true"></span>' +
-              '<div class="timeline-item-head">' +
-                '<div class="timeline-item-meta">' +
-                  '<span class="timeline-date">' + escapeHtml(log.date || '') + '</span>' +
-                  (pageVal > 0 ? '<span class="timeline-page-badge">p.' + pageVal + ' まで</span>' : '') +
-                  deltaHtml +
+              '<span class="timeline-dot" aria-hidden="true"></span>' +
+              '<div class="timeline-card">' +
+                '<div class="timeline-card-head">' +
+                  '<div class="timeline-badges">' +
+                    '<span class="timeline-date">' + escapeHtml(log.date || '') + '</span>' +
+                    (pageVal > 0 ? '<span class="meta-chip meta-chip--sky">p.' + pageVal + ' まで</span>' : '') +
+                    (delta > 0 ? '<span class="meta-chip meta-chip--success">+' + delta + 'P</span>' : '') +
+                  '</div>' +
+                  '<button type="button" class="timeline-del-btn" data-delete-log-id="' + escapeHtml(log.id) + '" aria-label="ログを削除">' +
+                    '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>' +
+                  '</button>' +
                 '</div>' +
-                '<button type="button" class="timeline-delete-btn" data-delete-log-id="' + escapeHtml(log.id) + '" aria-label="このログを削除">' +
-                  '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">' +
-                    '<polyline points="3 6 5 6 21 6" />' +
-                    '<path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />' +
-                    '<path d="M10 11v6" />' +
-                    '<path d="M14 11v6" />' +
-                  '</svg>' +
-                '</button>' +
+                (log.memo ? '<p class="timeline-memo">' + escapeHtml(log.memo) + '</p>' : '') +
               '</div>' +
-              (log.memo ? '<p class="timeline-memo">' + escapeHtml(log.memo) + '</p>' : '') +
             '</div>'
           );
         }).join('');
 
-        timelineContainer.innerHTML = '<div class="timeline-list">' + itemsHtml + '</div>';
-      }
-
-      function openBookDetailModal(bookId) {
-        const book = books.find(function (b) { return b.id === bookId; });
-        if (!book) return;
-
-        byId('logDateInput').value = getTodayStr(0);
-        byId('logPageInput').value = book.currentPage > 0 ? book.currentPage : '';
-        byId('logMemoInput').value = '';
-
-        renderBookDetail(bookId);
-        byId('bookDetailModal').classList.add('is-open');
-      }
-
-      function closeBookDetailModal() {
-        byId('bookDetailModal').classList.remove('is-open');
+        container.innerHTML = '<div class="timeline-list">' + itemsHtml + '</div>';
       }
 
       function addReadingLog(e) {
@@ -3376,18 +3735,13 @@
         const book = books.find(function (b) { return b.id === bookId; });
         if (!book) return;
 
-        const dateVal = byId('logDateInput').value || getTodayStr(0);
-        const rawPage = byId('logPageInput').value.trim();
-        let pageVal = rawPage !== '' ? Math.max(0, parseInt(rawPage, 10) || 0) : 0;
-        const memoVal = byId('logMemoInput').value.trim();
+        const date = byId('logDateInput').value || getTodayStr(0);
+        const pageVal = Math.max(0, parseInt(byId('logPageInput').value, 10) || 0);
+        const memo = byId('logMemoInput').value.trim();
 
-        if (rawPage === '' && !memoVal) {
-          showToast('ページ数またはメモを入力してください');
+        if (!pageVal && !memo) {
+          showToast('ページ数かメモを入力してください');
           return;
-        }
-
-        if (book.totalPages > 0 && pageVal > book.totalPages) {
-          pageVal = book.totalPages;
         }
 
         if (!Array.isArray(book.logs)) {
@@ -3396,14 +3750,14 @@
 
         book.logs.unshift({
           id: 'log-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
-          date: dateVal,
+          date: date,
           page: pageVal,
-          memo: memoVal,
+          memo: memo,
           createdAt: Date.now()
         });
 
-        if (rawPage !== '' && pageVal >= 0) {
-          book.currentPage = pageVal;
+        if (pageVal > 0) {
+          book.currentPage = book.totalPages > 0 ? Math.min(book.totalPages, pageVal) : pageVal;
         }
 
         saveBooks();
@@ -3422,22 +3776,23 @@
         saveBooks();
         renderBookDetail(book.id);
         renderAll();
-        showToast('読書ログを削除しました');
+        showToast('ログを削除しました');
       }
 
       // =========================================================
-      // 8. Book Search APIs (openBD + Google Books + Open Library)
+      // 8. Book Search, Price Lookup & Amazon Link Parser
       // =========================================================
       async function fetchOpenBdByIsbn(isbn) {
         const clean = normalizeIsbn(isbn);
         if (!clean) return null;
         try {
-          const res = await fetchWithTimeout('https://api.openbd.jp/v1/get?isbn=' + encodeURIComponent(clean), {}, 7000);
+          const res = await fetchWithTimeout('https://api.openbd.jp/v1/get?isbn=' + encodeURIComponent(clean), {}, 6000);
           if (!res.ok) return null;
-          const data = await res.json();
-          const item = Array.isArray(data) && data[0];
-          if (!item || !item.summary) return null;
+          const arr = await res.json();
+          const item = Array.isArray(arr) ? arr[0] : null;
+          if (!item) return null;
 
+          const summary = item.summary || {};
           let price = 0;
           try {
             const prices = item.onix && item.onix.ProductSupply && item.onix.ProductSupply.SupplyDetail && item.onix.ProductSupply.SupplyDetail.Price;
@@ -3448,229 +3803,133 @@
             // ignore
           }
 
+          let pages = 0;
+          try {
+            const extents = item.onix && item.onix.DescriptiveDetail && item.onix.DescriptiveDetail.Extent;
+            if (Array.isArray(extents) && extents[0] && extents[0].ExtentValue) {
+              pages = parseInt(extents[0].ExtentValue, 10) || 0;
+            }
+          } catch (e) {
+            // ignore
+          }
+
           return {
-            title: item.summary.title || '',
-            author: item.summary.author || '',
-            isbn: clean,
-            cover: normalizeCoverUrl(item.summary.cover) || getNdlThumbnailUrl(clean),
-            price: price
+            title: summary.title || '',
+            author: summary.author || '',
+            isbn: normalizeIsbn(summary.isbn || clean),
+            cover: normalizeCoverUrl(summary.cover || getNdlThumbnailUrl(clean)),
+            price: price,
+            totalPages: pages
           };
         } catch (e) {
           return null;
         }
       }
 
-      async function searchGoogleBooks(rawQuery) {
-        const normalized = String(rawQuery || '').replace(/\u3000/g, ' ').trim();
-        if (!normalized) return [];
-
-        const isbnOnly = normalizeIsbn(normalized);
-        const queryParam = isbnOnly ? ('isbn:' + isbnOnly) : normalized;
-        const url = 'https://www.googleapis.com/books/v1/volumes?q=' + encodeURIComponent(queryParam) + '&maxResults=8';
-
+      async function searchGoogleBooks(query) {
+        const q = String(query || '').replace(/\u3000/g, ' ').trim();
+        if (!q) return [];
+        const cleanIsbn = normalizeIsbn(q);
+        const searchParam = cleanIsbn ? ('isbn:' + cleanIsbn) : q;
+        const url = 'https://www.googleapis.com/books/v1/volumes?q=' + encodeURIComponent(searchParam) + '&maxResults=6';
         const res = await fetchWithTimeout(url, {}, 8000);
-        if (!res.ok) {
-          const err = new Error('HTTP ' + res.status);
-          err.status = res.status;
-          throw err;
-        }
+        if (!res.ok) throw new Error('HTTP ' + res.status);
         const data = await res.json();
         const items = Array.isArray(data.items) ? data.items : [];
 
-        return items.map(function (item) {
-          const info = item.volumeInfo || {};
-          const sale = item.saleInfo || {};
-          const ids = Array.isArray(info.industryIdentifiers) ? info.industryIdentifiers : [];
-          let isbn = '';
-          const isbn13 = ids.find(function (x) { return x.type === 'ISBN_13'; });
-          const isbn10 = ids.find(function (x) { return x.type === 'ISBN_10'; });
-          if (isbn13) isbn = normalizeIsbn(isbn13.identifier);
-          else if (isbn10) isbn = normalizeIsbn(isbn10.identifier);
-
-          let cover = (info.imageLinks && (info.imageLinks.thumbnail || info.imageLinks.smallThumbnail)) || '';
-          cover = normalizeCoverUrl(cover) || getNdlThumbnailUrl(isbn);
-
-          let price = 0;
-          if (sale.listPrice && sale.listPrice.amount) {
-            price = Math.round(sale.listPrice.amount);
-          } else if (sale.retailPrice && sale.retailPrice.amount) {
-            price = Math.round(sale.retailPrice.amount);
-          }
-
-          const totalPages = parseInt(info.pageCount, 10) || 0;
-          return {
-            title: info.title || '',
-            author: Array.isArray(info.authors) ? info.authors.join(' / ') : '',
-            isbn: isbn,
-            cover: cover,
-            price: price,
-            totalPages: totalPages,
-            thickness: estimateThicknessFromPages(totalPages)
-          };
-        });
-      }
-
-      async function searchOpenLibrary(rawQuery) {
-        const normalized = String(rawQuery || '').replace(/\u3000/g, ' ').trim();
-        if (!normalized) return [];
-
-        const url = 'https://openlibrary.org/search.json?q=' + encodeURIComponent(normalized) + '&limit=8';
-        const res = await fetchWithTimeout(url, {}, 8000);
-        if (!res.ok) {
-          const err = new Error('HTTP ' + res.status);
-          err.status = res.status;
-          throw err;
-        }
-        const data = await res.json();
-        const docs = Array.isArray(data.docs) ? data.docs : [];
-
-        return docs.map(function (doc) {
-          const isbnList = Array.isArray(doc.isbn) ? doc.isbn : [];
-          const isbn13 = isbnList.find(function (x) { return normalizeIsbn(x).length === 13; });
-          const isbn10 = isbnList.find(function (x) { return normalizeIsbn(x).length === 10; });
-          const isbn = normalizeIsbn(isbn13 || isbn10 || '');
-          const cover = doc.cover_i
-            ? ('https://covers.openlibrary.org/b/id/' + doc.cover_i + '-M.jpg')
-            : getNdlThumbnailUrl(isbn);
-          const totalPages = parseInt(doc.number_of_pages_median, 10) || 0;
+        return items.map(function (it) {
+          const v = it.volumeInfo || {};
+          const ids = Array.isArray(v.industryIdentifiers) ? v.industryIdentifiers : [];
+          const isbn13Obj = ids.find(function (x) { return x.type === 'ISBN_13'; });
+          const isbn10Obj = ids.find(function (x) { return x.type === 'ISBN_10'; });
+          const isbn = isbn13Obj ? isbn13Obj.identifier : (isbn10Obj ? isbn10To13(isbn10Obj.identifier) : '');
+          const cover = normalizeCoverUrl((v.imageLinks && (v.imageLinks.thumbnail || v.imageLinks.smallThumbnail)) || getNdlThumbnailUrl(isbn));
+          const listPrice = it.saleInfo && it.saleInfo.listPrice && it.saleInfo.listPrice.amount ? Math.round(it.saleInfo.listPrice.amount) : 0;
 
           return {
-            title: doc.title || '',
-            author: Array.isArray(doc.author_name) ? doc.author_name.join(' / ') : '',
+            title: v.title || '',
+            author: Array.isArray(v.authors) ? v.authors.join(' / ') : '',
             isbn: isbn,
             cover: cover,
-            price: 0,
-            totalPages: totalPages,
-            thickness: estimateThicknessFromPages(totalPages)
+            price: listPrice,
+            totalPages: parseInt(v.pageCount, 10) || 0
           };
         }).filter(function (x) { return Boolean(x.title); });
       }
 
-      async function autoFillByIsbn(isbn13, statusEl) {
-        const clean = normalizeIsbn(isbn13);
-        if (!clean) return false;
-        byId('bookIsbnInput').value = clean;
+      async function searchOpenLibrary(query) {
+        const q = String(query || '').replace(/\u3000/g, ' ').trim();
+        if (!q) return [];
+        const url = 'https://openlibrary.org/search.json?q=' + encodeURIComponent(q) + '&limit=5';
+        const res = await fetchWithTimeout(url, {}, 8000);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        const docs = Array.isArray(data.docs) ? data.docs : [];
 
-        if (statusEl) {
-          statusEl.classList.remove('is-hidden', 'status-text--error', 'status-text--success');
-          statusEl.textContent = 'ISBN ' + clean + ' の書誌情報を取得中...';
-        }
+        return docs.map(function (d) {
+          const isbnList = Array.isArray(d.isbn) ? d.isbn : [];
+          const isbn13 = isbnList.find(function (x) { return /^97[89]\d{10}$/.test(x); }) || '';
+          const cover = d.cover_i
+            ? ('https://covers.openlibrary.org/b/id/' + d.cover_i + '-M.jpg')
+            : getNdlThumbnailUrl(isbn13);
 
-        let obd = null;
-        let gBook = null;
-        try {
-          obd = await fetchOpenBdByIsbn(clean);
-        } catch (e) {
-          // ignore
-        }
-        try {
-          const gList = await searchGoogleBooks(clean);
-          if (gList && gList.length > 0) gBook = gList[0];
-        } catch (e) {
-          // ignore
-        }
+          return {
+            title: d.title || '',
+            author: Array.isArray(d.author_name) ? d.author_name.join(' / ') : '',
+            isbn: isbn13,
+            cover: cover,
+            price: 0,
+            totalPages: parseInt(d.number_of_pages_median, 10) || 0
+          };
+        }).filter(function (x) { return Boolean(x.title); });
+      }
 
-        const title = (obd && obd.title) || (gBook && gBook.title) || '';
-        const author = (obd && obd.author) || (gBook && gBook.author) || '';
-        const cover = (obd && obd.cover) || (gBook && gBook.cover) || getNdlThumbnailUrl(clean);
-        const price = (obd && obd.price > 0 ? obd.price : 0) || (gBook && gBook.price > 0 ? gBook.price : 0);
-        const totalPages = (gBook && gBook.totalPages > 0) ? gBook.totalPages : 0;
-
-        if (title) byId('bookTitleInput').value = title;
-        if (author) byId('bookAuthorInput').value = author;
-        if (price > 0 && !byId('bookPriceInput').value) {
-          byId('bookPriceInput').value = price;
+      function applyBookDataToForm(item) {
+        if (!item) return;
+        if (item.title) byId('bookTitleInput').value = item.title;
+        if (item.author) byId('bookAuthorInput').value = item.author;
+        if (item.isbn) byId('bookIsbnInput').value = item.isbn;
+        if (item.price > 0) byId('bookPriceInput').value = item.price;
+        if (item.totalPages > 0) {
+          byId('bookTotalPagesInput').value = item.totalPages;
+          byId('bookThicknessInput').value = estimateThicknessFromPages(item.totalPages);
         }
-        if (totalPages > 0) {
-          byId('bookTotalPagesInput').value = totalPages;
-          byId('bookThicknessInput').value = estimateThicknessFromPages(totalPages);
+        if (item.cover) {
+          byId('bookCoverInput').value = item.cover;
+          updateCoverPreview(item.cover);
         }
-        if (cover) {
-          byId('bookCoverInput').value = cover;
-          updateCoverPreview(cover);
-        }
-
-        if (title) {
-          if (statusEl) {
-            statusEl.textContent = '書誌情報を自動入力しました（ISBN: ' + clean + '）';
-            statusEl.classList.add('status-text--success');
-          }
-          showToast('書誌情報を自動入力しました');
-          return true;
-        }
-
-        if (statusEl) {
-          statusEl.textContent = 'ISBN（' + clean + '）を入力しましたが、書誌情報が見つかりませんでした。タイトル検索か手入力をお試しください。';
-          statusEl.classList.add('status-text--error');
-        }
-        return false;
       }
 
       async function runBookSearch() {
-        const inputEl = byId('bookSearchQuery');
+        const q = byId('bookSearchQuery').value.trim();
         const statusEl = byId('bookSearchStatus');
         const resultsEl = byId('bookSearchResults');
-        const btnEl = byId('runBookSearchBtn');
-        const query = inputEl.value.replace(/\u3000/g, ' ').trim();
-        if (!query) return;
+        if (!q) return;
 
-        btnEl.disabled = true;
-        statusEl.classList.remove('is-hidden', 'status-text--error', 'status-text--success');
         statusEl.textContent = '検索中...';
-        resultsEl.classList.add('is-hidden');
+        statusEl.className = 'status-text';
+        statusEl.classList.remove('is-hidden');
         resultsEl.innerHTML = '';
+        resultsEl.classList.add('is-hidden');
 
-        const errors = [];
         try {
           let results = [];
-          const isbnOnly = normalizeIsbn(query);
-
-          if (isbnOnly) {
-            const obd = await fetchOpenBdByIsbn(isbnOnly);
-            if (obd) {
-              results.push({
-                title: obd.title,
-                author: obd.author,
-                isbn: obd.isbn,
-                cover: obd.cover,
-                price: obd.price,
-                totalPages: 0,
-                thickness: 2.0
-              });
-            }
-          }
-
-          try {
-            const gResults = await searchGoogleBooks(query);
-            gResults.forEach(function (g) {
-              const exists = results.some(function (r) {
-                return (r.isbn && g.isbn && r.isbn === g.isbn) || (r.title === g.title && r.author === g.author);
-              });
-              if (!exists) results.push(g);
-            });
-          } catch (gErr) {
-            if (gErr && gErr.status === 429) errors.push('Google Booksが制限中(429)');
-            else if (gErr && gErr.name === 'AbortError') errors.push('Google Booksがタイムアウト');
-            else errors.push('Google Books通信エラー');
+          const cleanIsbn = normalizeIsbn(q);
+          if (cleanIsbn) {
+            const obd = await fetchOpenBdByIsbn(cleanIsbn);
+            if (obd && obd.title) results.push(obd);
           }
 
           if (results.length === 0) {
-            statusEl.textContent = '別のデータベースで検索中...';
             try {
-              const olResults = await searchOpenLibrary(query);
-              olResults.forEach(function (item) { results.push(item); });
-            } catch (olErr) {
-              errors.push('Open Library通信エラー');
+              results = await searchGoogleBooks(q);
+            } catch (e) {
+              results = await searchOpenLibrary(q);
             }
           }
 
           if (results.length === 0) {
-            if (errors.length > 0) {
-              statusEl.classList.add('status-text--error');
-              statusEl.textContent = errors[0] + 'でした。ISBN(13桁)での検索か、手入力をお試しください。';
-            } else {
-              statusEl.textContent = '該当する本が見つかりませんでした。';
-            }
+            statusEl.textContent = '該当する本が見つかりませんでした。';
             return;
           }
 
@@ -3680,45 +3939,36 @@
           results.forEach(function (item) {
             const btn = document.createElement('button');
             btn.type = 'button';
-            btn.className = 'search-result-btn';
-            const safeThumbUrl = normalizeCoverUrl(item.cover) || getNdlThumbnailUrl(item.isbn);
-            const thumb =
-              '<div class="search-result-thumb">' +
-                '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>' +
-                (safeThumbUrl ? '<img src="' + escapeHtml(safeThumbUrl) + '" alt="" class="book-cover-img" data-isbn="' + escapeHtml(item.isbn || '') + '" referrerpolicy="no-referrer" />' : '') +
-              '</div>';
+            btn.className = 'search-item';
             btn.innerHTML =
-              thumb +
-              '<div class="search-result-info">' +
-                '<div class="search-result-title">' + escapeHtml(item.title) + '</div>' +
-                '<div class="search-result-sub">' + escapeHtml([item.author, item.price ? ('¥' + item.price) : '', item.totalPages ? (item.totalPages + 'P') : ''].filter(Boolean).join(' · ')) + '</div>' +
+              '<div class="search-item-cover">' +
+                '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>' +
+                (item.cover ? '<img src="' + escapeHtml(item.cover) + '" alt="" class="book-cover-img" data-isbn="' + escapeHtml(item.isbn) + '" referrerpolicy="no-referrer" />' : '') +
+              '</div>' +
+              '<div class="search-item-body">' +
+                '<p class="search-item-title">' + escapeHtml(item.title) + '</p>' +
+                '<p class="search-item-sub">' + escapeHtml([item.author, item.price > 0 ? ('¥' + item.price) : '', item.totalPages > 0 ? (item.totalPages + 'P') : ''].filter(Boolean).join(' · ')) + '</p>' +
               '</div>';
 
             btn.addEventListener('click', async function () {
-              byId('bookTitleInput').value = item.title || '';
-              byId('bookAuthorInput').value = item.author || '';
-              byId('bookIsbnInput').value = item.isbn || '';
-              if (item.thickness) byId('bookThicknessInput').value = item.thickness;
-              if (item.price > 0) byId('bookPriceInput').value = item.price;
-              if (item.totalPages > 0) byId('bookTotalPagesInput').value = item.totalPages;
-              if (item.cover) {
-                byId('bookCoverInput').value = item.cover;
-                updateCoverPreview(item.cover);
-              }
-              resultsEl.classList.add('is-hidden');
-              statusEl.textContent = '自動入力しました';
-              statusEl.classList.add('status-text--success');
-
+              applyBookDataToForm(item);
               if (item.isbn && (!item.price || !item.cover)) {
                 const obd = await fetchOpenBdByIsbn(item.isbn);
                 if (obd) {
-                  if (!item.price && obd.price > 0) byId('bookPriceInput').value = obd.price;
-                  if (!item.cover && obd.cover) {
+                  if (obd.price > 0 && !byId('bookPriceInput').value) byId('bookPriceInput').value = obd.price;
+                  if (obd.cover && !byId('bookCoverInput').value) {
                     byId('bookCoverInput').value = obd.cover;
                     updateCoverPreview(obd.cover);
                   }
+                  if (obd.totalPages > 0 && !byId('bookTotalPagesInput').value) {
+                    byId('bookTotalPagesInput').value = obd.totalPages;
+                    byId('bookThicknessInput').value = estimateThicknessFromPages(obd.totalPages);
+                  }
                 }
               }
+              resultsEl.classList.add('is-hidden');
+              statusEl.textContent = 'フォームに自動入力しました';
+              showToast('書籍情報を入力しました');
             });
 
             resultsEl.appendChild(btn);
@@ -3726,243 +3976,134 @@
 
           bindCoverImages(resultsEl);
         } catch (err) {
+          statusEl.textContent = '検索に失敗しました。時間をおいてお試しください。';
           statusEl.classList.add('status-text--error');
-          statusEl.textContent = (err && err.name === 'AbortError')
-            ? '検索がタイムアウトしました。もう一度お試しください。'
-            : '書籍検索に失敗しました。ISBN(13桁)での検索か、手入力をお試しください。';
-        } finally {
-          btnEl.disabled = false;
+        }
+      }
+
+      async function handleAmazonLinkInput() {
+        const raw = byId('amazonLinkInput').value.trim();
+        const statusEl = byId('amazonParseStatus');
+        if (!raw) return;
+
+        statusEl.className = 'status-text';
+        statusEl.classList.remove('is-hidden');
+
+        // Extract 10-digit ISBN from Amazon URL (/dp/XXXXXXXXXX or /gp/product/XXXXXXXXXX)
+        const dpMatch = raw.match(/(?:\/dp\/|\/gp\/product\/|\/ASIN\/)([0-9A-Za-z]{10})/i);
+        if (dpMatch && dpMatch[1]) {
+          const code = dpMatch[1].toUpperCase();
+          if (/^[0-9]{9}[0-9X]$/.test(code)) {
+            const isbn13 = isbn10To13(code);
+            if (isbn13) {
+              statusEl.textContent = 'ISBN（' + isbn13 + '）を取得中...';
+              const obd = await fetchOpenBdByIsbn(isbn13);
+              let gbook = null;
+              if (!obd || !obd.title) {
+                try {
+                  const arr = await searchGoogleBooks(isbn13);
+                  gbook = arr[0] || null;
+                } catch (e) {
+                  // ignore
+                }
+              }
+              const merged = {
+                title: (obd && obd.title) || (gbook && gbook.title) || '',
+                author: (obd && obd.author) || (gbook && gbook.author) || '',
+                isbn: isbn13,
+                cover: (obd && obd.cover) || (gbook && gbook.cover) || getNdlThumbnailUrl(isbn13),
+                price: (obd && obd.price) || (gbook && gbook.price) || 0,
+                totalPages: (obd && obd.totalPages) || (gbook && gbook.totalPages) || 0
+              };
+              applyBookDataToForm(merged);
+              if (merged.title) {
+                statusEl.textContent = '「' + merged.title + '」を自動入力しました！';
+                statusEl.classList.add('status-text--success');
+                showToast('Amazonリンクから自動入力しました');
+              } else {
+                statusEl.textContent = 'ISBNはセットしました。下の書籍検索も試してみてください。';
+              }
+              return;
+            }
+          }
+        }
+
+        // Fallback: strip URLs and search by remaining title text
+        const textOnly = raw.replace(/https?:\/\/\S+/gi, '').replace(/[|｜].*$/, '').trim();
+        if (textOnly.length >= 2) {
+          statusEl.textContent = '共有テキストからタイトル「' + textOnly.slice(0, 24) + '」で検索します...';
+          byId('bookSearchQuery').value = textOnly;
+          runBookSearch();
+        } else {
+          statusEl.textContent = '短縮URL単体やKindle版URLからはISBNを取得できません。タイトル付きの共有テキストか、下の書籍検索をお使いください。';
+          statusEl.classList.add('status-text--error');
         }
       }
 
       async function lookupBookPrice(bookId) {
         const book = books.find(function (b) { return b.id === bookId; });
         if (!book) return;
-        showToast('値段を調べています...');
-
-        let foundPrice = 0;
-        if (book.isbn) {
-          const obd = await fetchOpenBdByIsbn(book.isbn);
-          if (obd && obd.price > 0) foundPrice = obd.price;
-        }
-        if (!foundPrice) {
-          try {
+        showToast('価格を調べています...');
+        try {
+          let price = 0;
+          if (book.isbn) {
+            const obd = await fetchOpenBdByIsbn(book.isbn);
+            if (obd && obd.price > 0) price = obd.price;
+          }
+          if (!price) {
             const list = await searchGoogleBooks(book.isbn || [book.title, book.author].filter(Boolean).join(' '));
             const match = list.find(function (x) { return x.price > 0; });
-            if (match) foundPrice = match.price;
-          } catch (e) {
-            // ignore
+            if (match) price = match.price;
           }
-        }
-
-        if (foundPrice > 0) {
-          book.price = foundPrice;
-          saveBooks();
-          renderAll();
-          showToast('価格 ¥' + foundPrice.toLocaleString() + ' を登録しました');
-        } else {
-          showToast('価格が見つかりませんでした。手入力してください');
-          openEditModal(book.id);
-        }
-      }
-
-      // =========================================================
-      // 9. Image Resize, Amazon Link Parser & Barcode Scanner
-      // =========================================================
-      function resizeImageToDataUrl(file, maxSize, quality) {
-        return new Promise(function (resolve, reject) {
-          const reader = new FileReader();
-          reader.onload = function (ev) {
-            const img = new Image();
-            img.onload = function () {
-              let w = img.width;
-              let h = img.height;
-              if (w > h && w > maxSize) {
-                h = Math.round(h * (maxSize / w));
-                w = maxSize;
-              } else if (h >= w && h > maxSize) {
-                w = Math.round(w * (maxSize / h));
-                h = maxSize;
-              }
-              const canvas = document.createElement('canvas');
-              canvas.width = w;
-              canvas.height = h;
-              const ctx = canvas.getContext('2d');
-              ctx.drawImage(img, 0, 0, w, h);
-              resolve(canvas.toDataURL('image/jpeg', quality));
-            };
-            img.onerror = reject;
-            img.src = ev.target.result;
-          };
-          reader.onerror = reject;
-          reader.readAsDataURL(file);
-        });
-      }
-
-      function isbn10To13(isbn10) {
-        const clean = String(isbn10 || '').replace(/[^0-9Xx]/g, '').toUpperCase();
-        if (!/^[0-9]{9}[0-9X]$/.test(clean)) return '';
-        const core = '978' + clean.slice(0, 9);
-        let sum = 0;
-        for (let i = 0; i < 12; i++) {
-          const digit = parseInt(core.charAt(i), 10);
-          sum += (i % 2 === 0) ? digit : digit * 3;
-        }
-        const check = (10 - (sum % 10)) % 10;
-        return core + String(check);
-      }
-
-      function extractTitleFromShareText(rawText) {
-        let cleaned = String(rawText || '');
-        cleaned = cleaned.replace(/https?:\/\/\S+/gi, ' ');
-        cleaned = cleaned.replace(/Amazon\.co\.jp\s*[:：]\s*/gi, ' ');
-        cleaned = cleaned.replace(/Amazon\s*[:：]\s*/gi, ' ');
-        cleaned = cleaned.replace(/[\r\n\t]+/g, ' ');
-        cleaned = cleaned.replace(/\s{2,}/g, ' ').trim();
-        return cleaned;
-      }
-
-      async function handleAmazonLinkInput() {
-        const inputEl = byId('amazonLinkInput');
-        const statusEl = byId('amazonParseStatus');
-        const raw = String(inputEl.value || '').trim();
-        if (!raw) return;
-
-        statusEl.classList.remove('is-hidden', 'status-text--error', 'status-text--success');
-
-        const codeMatch = raw.match(/(?:\/dp\/|\/gp\/product\/|\/ASIN\/|\/o\/ASIN\/|\/gp\/aw\/d\/)([A-Z0-9]{10})/i);
-        const extractedTitle = extractTitleFromShareText(raw);
-
-        if (codeMatch && codeMatch[1]) {
-          const code = codeMatch[1].toUpperCase();
-
-          if (/^[0-9]{9}[0-9X]$/.test(code)) {
-            const isbn13 = isbn10To13(code);
-            if (isbn13) {
-              await autoFillByIsbn(isbn13, statusEl);
-              return;
-            }
-          }
-
-          if (/^B0/i.test(code)) {
-            if (extractedTitle) {
-              byId('bookSearchQuery').value = extractedTitle;
-              statusEl.textContent = 'Kindle版のためタイトルで検索しました。下の候補から選んでください。';
-              statusEl.classList.add('status-text--success');
-              runBookSearch();
-            } else {
-              statusEl.textContent = 'Kindle版のURLはISBNに変換できないため、下の検索欄からタイトルで検索してください。';
-              statusEl.classList.add('status-text--error');
-            }
-            return;
-          }
-        }
-
-        if (/https?:\/\/(?:amzn\.asia|amzn\.to|a\.co)\//i.test(raw)) {
-          if (extractedTitle) {
-            byId('bookSearchQuery').value = extractedTitle;
-            statusEl.textContent = '共有テキストからタイトルを抽出して検索しました。下の候補から選んでください。';
-            statusEl.classList.add('status-text--success');
-            runBookSearch();
+          if (price > 0) {
+            book.price = price;
+            saveBooks();
+            renderAll();
+            showToast('価格 ¥' + price.toLocaleString() + ' を設定しました');
           } else {
-            statusEl.textContent = '短縮URL単体からはISBNを取得できません。ブラウザで開いたURLを貼るか、下の検索欄からタイトルで検索してください。';
-            statusEl.classList.add('status-text--error');
+            showToast('価格が見つかりませんでした（編集から手入力できます）');
           }
-          return;
+        } catch (e) {
+          showToast('価格の取得に失敗しました');
         }
+      }
 
-        const directIsbn = normalizeIsbn(raw);
-        if (directIsbn.length === 13) {
-          await autoFillByIsbn(directIsbn, statusEl);
-          return;
-        }
-        if (directIsbn.length === 10) {
-          const isbn13 = isbn10To13(directIsbn);
-          if (isbn13) {
-            await autoFillByIsbn(isbn13, statusEl);
-            return;
-          }
-        }
+      // =========================================================
+      // 9. Barcode Scanner (Native BarcodeDetector + html5-qrcode)
+      // =========================================================
+      function openBarcodeModal() {
+        byId('barcodeModal').classList.add('is-open');
+        byId('barcodeCameraStatus').textContent = 'カメラを起動しています...';
+        byId('barcodeCameraStatus').className = 'status-text';
 
-        if (extractedTitle) {
-          byId('bookSearchQuery').value = extractedTitle;
-          statusEl.textContent = 'テキストから書籍検索を実行しました。下の候補から選んでください。';
-          runBookSearch();
+        if ('BarcodeDetector' in window) {
+          startNativeBarcodeScanner();
         } else {
-          statusEl.textContent = 'AmazonのURLまたは共有テキストを貼り付けてください。';
-          statusEl.classList.add('status-text--error');
+          startFallbackQrScanner();
         }
       }
 
-      function loadHtml5QrcodeScript() {
-        return new Promise(function (resolve, reject) {
-          if (window.Html5Qrcode || html5QrLoaded) {
-            resolve();
-            return;
-          }
-          const script = document.createElement('script');
-          script.src = 'https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js';
-          script.onload = function () {
-            html5QrLoaded = true;
-            resolve();
-          };
-          script.onerror = function () {
-            reject(new Error('スキャナライブラリの読み込みに失敗しました'));
-          };
-          document.head.appendChild(script);
-        });
+      function closeBarcodeModal() {
+        stopBarcodeScanner();
+        byId('barcodeModal').classList.remove('is-open');
       }
 
-      async function handleDetectedBarcode(rawCode) {
-        const digits = String(rawCode || '').replace(/[^0-9]/g, '');
-        if (digits.length !== 13) return;
-
-        if (digits.indexOf('192') === 0) {
-          const priceVal = parseInt(digits.slice(7, 12), 10) || 0;
-          if (priceVal > 0) {
-            byId('bookPriceInput').value = priceVal;
-            const camStatus = byId('barcodeCameraStatus');
-            camStatus.classList.remove('status-text--error');
-            camStatus.classList.add('status-text--success');
-            camStatus.textContent = '価格(¥' + priceVal.toLocaleString() + ')を読み取りました。上の段(978...)のバーコードもかざしてください。';
-          }
-          return;
-        }
-
-        if (digits.indexOf('978') === 0 || digits.indexOf('979') === 0) {
-          await closeBarcodeModal();
-          await autoFillByIsbn(digits, byId('barcodeFillStatus'));
-        }
-      }
-
-      async function stopBarcodeScanner() {
+      function stopBarcodeScanner() {
         barcodeScanning = false;
         if (barcodeRafId) {
           cancelAnimationFrame(barcodeRafId);
           barcodeRafId = null;
         }
         if (barcodeStream) {
-          try {
-            barcodeStream.getTracks().forEach(function (track) {
-              track.stop();
-            });
-          } catch (e) {
-            // ignore
-          }
+          barcodeStream.getTracks().forEach(function (t) { t.stop(); });
           barcodeStream = null;
         }
-        const videoEl = byId('barcodeVideo');
-        if (videoEl) {
-          videoEl.srcObject = null;
-        }
+        const video = byId('barcodeVideo');
+        if (video) video.srcObject = null;
+
         if (html5QrInstance) {
           try {
-            await html5QrInstance.stop();
-          } catch (e) {
-            // ignore
-          }
-          try {
-            html5QrInstance.clear();
+            html5QrInstance.stop().catch(function () {});
           } catch (e) {
             // ignore
           }
@@ -3970,127 +4111,159 @@
         }
       }
 
-      async function openBarcodeModal() {
-        const modal = byId('barcodeModal');
+      async function handleDetectedBarcode(rawCode) {
+        const digits = String(rawCode || '').replace(/\D/g, '');
         const camStatus = byId('barcodeCameraStatus');
-        const nativeStage = byId('nativeCameraStage');
-        const fallbackBox = byId('fallbackQrReader');
+        const fillStatus = byId('barcodeFillStatus');
 
-        camStatus.classList.remove('status-text--error', 'status-text--success');
-        camStatus.textContent = 'カメラを起動しています...';
-        modal.classList.add('is-open');
-
-        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-          camStatus.textContent = 'このブラウザではカメラを利用できません（HTTPS環境でお試しください）。';
-          camStatus.classList.add('status-text--error');
-          return;
+        // Lower barcode (Japanese book price barcode: 192xxxxPPPPPx)
+        if (/^192\d{10}$/.test(digits)) {
+          const yen = parseInt(digits.slice(7, 12), 10) || 0;
+          if (yen > 0) {
+            byId('bookPriceInput').value = yen;
+            camStatus.textContent = '下段から本体価格 ¥' + yen.toLocaleString() + ' を取得！上段（978...）もかざしてください。';
+            camStatus.className = 'status-text status-text--success';
+          }
+          return false;
         }
 
-        let useNative = false;
-        if ('BarcodeDetector' in window) {
-          try {
-            const formats = await window.BarcodeDetector.getSupportedFormats();
-            if (Array.isArray(formats) && formats.indexOf('ean_13') !== -1) {
-              useNative = true;
+        // Upper barcode (ISBN-13: 978... or 979...)
+        if (/^97[89]\d{10}$/.test(digits)) {
+          closeBarcodeModal();
+          byId('bookIsbnInput').value = digits;
+          fillStatus.textContent = 'ISBN ' + digits + ' を読み取りました。書誌情報を取得中...';
+          fillStatus.className = 'status-text';
+          fillStatus.classList.remove('is-hidden');
+
+          const obd = await fetchOpenBdByIsbn(digits);
+          let gbook = null;
+          if (!obd || !obd.title) {
+            try {
+              const arr = await searchGoogleBooks(digits);
+              gbook = arr[0] || null;
+            } catch (e) {
+              // ignore
             }
-          } catch (e) {
-            useNative = false;
           }
-        }
 
-        if (useNative) {
-          nativeStage.classList.remove('is-hidden');
-          fallbackBox.classList.add('is-hidden');
-          try {
-            barcodeStream = await navigator.mediaDevices.getUserMedia({
-              video: { facingMode: { ideal: 'environment' } },
-              audio: false
-            });
-            const videoEl = byId('barcodeVideo');
-            videoEl.srcObject = barcodeStream;
-            await videoEl.play();
+          const merged = {
+            title: (obd && obd.title) || (gbook && gbook.title) || '',
+            author: (obd && obd.author) || (gbook && gbook.author) || '',
+            isbn: digits,
+            cover: (obd && obd.cover) || (gbook && gbook.cover) || getNdlThumbnailUrl(digits),
+            price: (obd && obd.price) || (gbook && gbook.price) || parseInt(byId('bookPriceInput').value, 10) || 0,
+            totalPages: (obd && obd.totalPages) || (gbook && gbook.totalPages) || 0
+          };
 
-            const detector = new window.BarcodeDetector({ formats: ['ean_13'] });
-            barcodeScanning = true;
-            camStatus.textContent = '本の裏表紙にある上段バーコード（978...）を枠内に合わせてください。';
-
-            const scanLoop = async function () {
-              if (!barcodeScanning) return;
-              try {
-                if (videoEl.readyState >= 2) {
-                  const codes = await detector.detect(videoEl);
-                  for (let i = 0; i < codes.length; i++) {
-                    if (codes[i] && codes[i].rawValue) {
-                      await handleDetectedBarcode(codes[i].rawValue);
-                      if (!barcodeScanning) return;
-                    }
-                  }
-                }
-              } catch (e) {
-                // ignore frame error
-              }
-              if (barcodeScanning) {
-                barcodeRafId = requestAnimationFrame(scanLoop);
-              }
-            };
-            barcodeRafId = requestAnimationFrame(scanLoop);
-            return;
-          } catch (err) {
-            await stopBarcodeScanner();
-            camStatus.textContent = 'カメラの起動に失敗しました。カメラの使用許可を確認してください。';
-            camStatus.classList.add('status-text--error');
-            return;
+          applyBookDataToForm(merged);
+          if (merged.title) {
+            fillStatus.textContent = '「' + merged.title + '」を自動入力しました！';
+            fillStatus.classList.add('status-text--success');
+            showToast('バーコードから入力しました');
+          } else {
+            fillStatus.textContent = 'ISBN（' + digits + '）をセットしました。タイトルを手入力してください。';
           }
+          return true;
         }
+        return false;
+      }
 
-        nativeStage.classList.add('is-hidden');
-        fallbackBox.classList.remove('is-hidden');
-        fallbackBox.innerHTML = '';
+      async function startNativeBarcodeScanner() {
+        byId('nativeCameraStage').classList.remove('is-hidden');
+        byId('fallbackQrReader').classList.add('is-hidden');
+        const camStatus = byId('barcodeCameraStatus');
+        const video = byId('barcodeVideo');
 
         try {
-          await loadHtml5QrcodeScript();
-          html5QrInstance = new window.Html5Qrcode('fallbackQrReader');
+          const detector = new window.BarcodeDetector({ formats: ['ean_13'] });
+          barcodeStream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: 'environment' } },
+            audio: false
+          });
+          video.srcObject = barcodeStream;
+          await video.play();
           barcodeScanning = true;
           camStatus.textContent = '本の裏表紙にある上段バーコード（978...）を枠内に合わせてください。';
 
-          await html5QrInstance.start(
-            { facingMode: 'environment' },
-            { fps: 10, qrbox: { width: 250, height: 110 } },
-            function (decodedText) {
-              if (barcodeScanning) {
-                handleDetectedBarcode(decodedText);
+          async function scanLoop() {
+            if (!barcodeScanning) return;
+            try {
+              if (video.readyState === video.HAVE_ENOUGH_DATA) {
+                const codes = await detector.detect(video);
+                for (let i = 0; i < codes.length; i++) {
+                  const done = await handleDetectedBarcode(codes[i].rawValue);
+                  if (done) return;
+                }
               }
-            },
-            function () {}
-          );
+            } catch (e) {
+              // continue scanning
+            }
+            if (barcodeScanning) {
+              barcodeRafId = requestAnimationFrame(scanLoop);
+            }
+          }
+
+          scanLoop();
         } catch (err) {
-          await stopBarcodeScanner();
-          camStatus.textContent = 'カメラの起動に失敗しました。カメラの使用許可を確認してください。';
+          camStatus.textContent = 'カメラの起動に失敗しました。HTTPS環境やカメラ権限を確認してください。';
           camStatus.classList.add('status-text--error');
         }
       }
 
-      async function closeBarcodeModal() {
-        await stopBarcodeScanner();
-        byId('barcodeModal').classList.remove('is-open');
+      function loadHtml5QrScript() {
+        return new Promise(function (resolve, reject) {
+          if (html5QrLoaded && window.Html5Qrcode) return resolve();
+          const s = document.createElement('script');
+          s.src = 'https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js';
+          s.onload = function () {
+            html5QrLoaded = true;
+            resolve();
+          };
+          s.onerror = reject;
+          document.head.appendChild(s);
+        });
+      }
+
+      async function startFallbackQrScanner() {
+        byId('nativeCameraStage').classList.add('is-hidden');
+        const readerEl = byId('fallbackQrReader');
+        readerEl.classList.remove('is-hidden');
+        const camStatus = byId('barcodeCameraStatus');
+
+        try {
+          await loadHtml5QrScript();
+          html5QrInstance = new window.Html5Qrcode('fallbackQrReader');
+          await html5QrInstance.start(
+            { facingMode: 'environment' },
+            { fps: 10, qrbox: { width: 250, height: 120 } },
+            function (decodedText) {
+              handleDetectedBarcode(decodedText);
+            },
+            function () {}
+          );
+          camStatus.textContent = '本の裏表紙にある上段バーコード（978...）を枠内に合わせてください。';
+        } catch (err) {
+          camStatus.textContent = 'カメラの起動に失敗しました。HTTPS環境やカメラ権限を確認してください。';
+          camStatus.classList.add('status-text--error');
+        }
       }
 
       // =========================================================
-      // 10. Calil Library API (JSONP + Polling)
+      // 10. Calil Library Check & Pref Search (JSONP)
       // =========================================================
-      function jsonpRequest(url) {
+      function jsonpRequest(url, timeoutMs) {
         return new Promise(function (resolve, reject) {
-          const cbName = 'calil_cb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+          const cbName = '__calil_cb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
           const script = document.createElement('script');
           const timer = setTimeout(function () {
             cleanup();
             reject(new Error('timeout'));
-          }, 12000);
+          }, timeoutMs || 10000);
 
           function cleanup() {
             clearTimeout(timer);
-            if (script.parentNode) script.parentNode.removeChild(script);
             try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+            if (script.parentNode) script.parentNode.removeChild(script);
           }
 
           window[cbName] = function (data) {
@@ -4098,15 +4271,79 @@
             resolve(data);
           };
 
-          script.onerror = function () {
-            cleanup();
-            reject(new Error('jsonp error'));
-          };
-
           const sep = url.indexOf('?') === -1 ? '?' : '&';
           script.src = url + sep + 'callback=' + cbName;
-          document.body.appendChild(script);
+          script.onerror = function () {
+            cleanup();
+            reject(new Error('network error'));
+          };
+          document.head.appendChild(script);
         });
+      }
+
+      async function searchLibraryIdsByPref() {
+        const pref = byId('prefSearchInput').value.trim();
+        const apiKey = byId('calilApiKeyInput').value.trim() || settings.calilApiKey;
+        const statusEl = byId('prefSearchStatus');
+        const resultsEl = byId('prefSearchResults');
+
+        if (!apiKey) {
+          statusEl.textContent = '先にカーリルAPIキーを入力してください。';
+          statusEl.className = 'status-text status-text--error';
+          statusEl.classList.remove('is-hidden');
+          return;
+        }
+        if (!pref) return;
+
+        statusEl.textContent = '図書館を検索中...';
+        statusEl.className = 'status-text';
+        statusEl.classList.remove('is-hidden');
+        resultsEl.innerHTML = '';
+        resultsEl.classList.add('is-hidden');
+
+        try {
+          const url = 'https://api.calil.jp/library?appkey=' + encodeURIComponent(apiKey) + '&pref=' + encodeURIComponent(pref) + '&format=json';
+          const list = await jsonpRequest(url, 10000);
+          if (!Array.isArray(list) || list.length === 0) {
+            statusEl.textContent = '該当する図書館が見つかりませんでした（例：兵庫県、東京都）。';
+            return;
+          }
+
+          const uniqueMap = {};
+          list.forEach(function (lib) {
+            if (lib.systemid && !uniqueMap[lib.systemid]) {
+              uniqueMap[lib.systemid] = lib.systemname || lib.formal || lib.systemid;
+            }
+          });
+          const entries = Object.keys(uniqueMap);
+
+          statusEl.textContent = entries.length + '件の図書館システムが見つかりました（タップで追加）';
+          resultsEl.classList.remove('is-hidden');
+
+          entries.forEach(function (sysId) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'search-item';
+            btn.innerHTML =
+              '<div class="search-item-body">' +
+                '<p class="search-item-title">' + escapeHtml(uniqueMap[sysId]) + '</p>' +
+                '<p class="search-item-sub">' + escapeHtml(sysId) + '</p>' +
+              '</div>';
+            btn.addEventListener('click', function () {
+              const curInput = byId('calilSystemIdsInput');
+              const curIds = curInput.value.split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+              if (curIds.indexOf(sysId) === -1) {
+                curIds.push(sysId);
+                curInput.value = curIds.join(',');
+              }
+              showToast(uniqueMap[sysId] + ' を追加しました');
+            });
+            resultsEl.appendChild(btn);
+          });
+        } catch (e) {
+          statusEl.textContent = '検索に失敗しました。APIキーや都道府県名を確認してください。';
+          statusEl.classList.add('status-text--error');
+        }
       }
 
       async function checkLibrary(bookId) {
@@ -4114,25 +4351,18 @@
         if (!book) return;
 
         if (!settings.calilApiKey || !settings.calilSystemIds) {
-          libraryCheckCache[book.id] =
-            '<div class="lib-result-box">' +
-              '<div class="lib-result-item">' +
-                '<span class="lib-result-name">デモ図書館（お試し表示）</span>' +
-                '<span class="meta-chip meta-chip--success">貸出可</span>' +
-              '</div>' +
-              '<span class="lib-result-note">設定（歯車）からカーリルAPIキーと図書館IDを登録すると実際の蔵書を調べられます。</span>' +
-            '</div>';
-          renderBookList();
+          showToast('設定画面からカーリルAPIキーと図書館IDを設定してください');
+          openSettingsModal();
           return;
         }
 
         const isbn = normalizeIsbn(book.isbn);
         if (!isbn) {
-          showToast('ISBNが登録されていません');
+          showToast('図書館チェックにはISBNが必要です（編集から設定してください）');
           return;
         }
 
-        libraryCheckCache[book.id] = '<div class="lib-result-box"><span class="lib-result-note">図書館の蔵書を確認中...</span></div>';
+        libraryCheckCache[book.id] = '<div class="lib-result-box">図書館の蔵書を確認中...</div>';
         renderBookList();
 
         try {
@@ -4141,140 +4371,479 @@
             '&systemid=' + encodeURIComponent(settings.calilSystemIds) +
             '&format=json';
 
-          let data = await jsonpRequest(baseUrl);
+          let data = await jsonpRequest(baseUrl, 10000);
           let tries = 0;
           while (data && data.continue === 1 && tries < 6) {
             await new Promise(function (r) { setTimeout(r, 2000); });
-            data = await jsonpRequest('https://api.calil.jp/check?appkey=' + encodeURIComponent(settings.calilApiKey) + '&session=' + encodeURIComponent(data.session) + '&format=json');
-            tries += 1;
+            const pollUrl = 'https://api.calil.jp/check?appkey=' + encodeURIComponent(settings.calilApiKey) +
+              '&session=' + encodeURIComponent(data.session) + '&format=json';
+            data = await jsonpRequest(pollUrl, 10000);
+            tries++;
           }
 
-          const bookData = data && data.books && data.books[isbn];
-          if (!bookData) throw new Error('no data');
+          const bookObj = data && data.books && (data.books[isbn] || Object.values(data.books)[0]);
+          if (!bookObj) throw new Error('no data');
 
-          const rows = Object.keys(bookData).map(function (sysId) {
-            const info = bookData[sysId];
-            const libkey = info && info.libkey ? info.libkey : {};
-            const keys = Object.keys(libkey);
-            let badge = '<span class="meta-chip">蔵書なし</span>';
-            if (keys.length > 0) {
-              const statuses = keys.map(function (k) { return libkey[k]; });
-              if (statuses.indexOf('貸出可') !== -1) {
-                badge = '<span class="meta-chip meta-chip--success">貸出可</span>';
-              } else {
-                badge = '<span class="meta-chip meta-chip--yellow">' + escapeHtml(statuses[0]) + '</span>';
-              }
+          const rows = Object.keys(bookObj).map(function (sysId) {
+            const sysData = bookObj[sysId] || {};
+            const libkey = sysData.libkey || {};
+            const statuses = Object.values(libkey);
+            let label = '蔵書なし';
+            let badgeCls = 'lib-status-badge--ng';
+            if (statuses.indexOf('貸出可') !== -1) {
+              label = '貸出可';
+              badgeCls = 'lib-status-badge--ok';
+            } else if (statuses.length > 0) {
+              label = statuses[0];
+              badgeCls = 'lib-status-badge--warn';
             }
-            const reserveLink = info && info.reserveurl
-              ? ' <a href="' + escapeHtml(info.reserveurl) + '" target="_blank" rel="noopener noreferrer" class="pill-btn pill-btn--sm pill-btn--ghost" style="padding:3px 8px;">予約</a>'
-              : '';
-            return '<div class="lib-result-item"><span class="lib-result-name">' + escapeHtml(sysId) + '</span><div>' + badge + reserveLink + '</div></div>';
+            const reserveLink = sysData.reserveurl
+              ? '<a href="' + escapeHtml(sysData.reserveurl) + '" target="_blank" rel="noopener noreferrer" class="lib-status-badge ' + badgeCls + '">' + escapeHtml(label) + ' ↗</a>'
+              : '<span class="lib-status-badge ' + badgeCls + '">' + escapeHtml(label) + '</span>';
+
+            return '<div class="lib-result-row"><span>' + escapeHtml(sysId) + '</span>' + reserveLink + '</div>';
           }).join('');
 
           libraryCheckCache[book.id] = '<div class="lib-result-box">' + rows + '</div>';
           renderBookList();
         } catch (e) {
-          libraryCheckCache[book.id] = '<div class="lib-result-box"><span class="lib-result-note">通信に失敗しました。APIキーと図書館IDを確認してください。</span></div>';
+          libraryCheckCache[book.id] = '<div class="lib-result-box" style="color:var(--danger);">蔵書チェックに失敗しました。</div>';
           renderBookList();
         }
       }
 
-      async function searchLibraryIdsByPref() {
-        const apiKey = byId('calilApiKeyInput').value.trim();
-        const pref = byId('prefSearchInput').value.trim();
-        const statusEl = byId('prefSearchStatus');
-        const resultsEl = byId('prefSearchResults');
+      // =========================================================
+      // 11. AI Reading Partner (Gemini API)
+      // =========================================================
+      const AI_RECOMMEND_SYSTEM_PROMPT = [
+        'あなたは読書家のための穏やかな選書パートナーです。',
+        'ユーザーの「好みの傾向」と「これまで好きだった本」を踏まえ、今の気分やテーマに合う実在の書籍を3冊提案してください。',
+        '',
+        '【ユーザーの好み】',
+        '・子ども扱いせず、対等な大人として尊重しつつ、やわらかく浸透してくる語り口の本が好き',
+        '・表面的なノウハウよりも、自分の価値観や物事の受け止め方が広がる本に惹かれる',
+        '',
+        '【出力形式】',
+        '必ずJSON形式で、title（書名）、author（著者名）、reason（なぜ今の気分と好みに合うのかを2〜3文でやわらかく説明）の配列を返してください。'
+      ].join('\n');
 
-        if (!apiKey) {
-          statusEl.textContent = '先にカーリルAPIキーを入力してください。';
-          statusEl.classList.remove('is-hidden');
+      const AI_EXPLAIN_SYSTEM_PROMPT = [
+        'あなたは難しい本を読むときの、静かでやさしい読書パートナーです。',
+        'ユーザーから質問された専門用語や難解な一文を、以下のトーンで噛み砕いて説明してください。',
+        '',
+        '【語り口のルール】',
+        '・子どもに教えるような口調は避け、対等な大人として尊重する',
+        '・最初に「その言葉、少し硬く感じますよね」など難しさへの共感をひとこと添える',
+        '・日常の感覚に引き寄せてわかりやすく言い換える',
+        '・最後に「まずはこれくらいの感覚で受け止めて大丈夫ですよ」と安心できる言葉で結ぶ',
+        '・絵文字は使わない'
+      ].join('\n');
+
+      async function callGeminiApiWithBackoff(payload) {
+        const apiKey = String(settings.geminiApiKey || '').trim();
+        const models = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-2.0-flash-lite'];
+        let lastError = null;
+
+        for (let m = 0; m < models.length; m++) {
+          const apiUrl = 'https://generativelanguage.googleapis.com/v1beta/models/' + models[m] + ':generateContent?key=' + encodeURIComponent(apiKey);
+          try {
+            const res = await fetchWithTimeout(apiUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload)
+            }, 25000);
+
+            if (res.ok) {
+              return await res.json();
+            }
+
+            const status = res.status;
+            let detailMsg = '';
+            try {
+              const errJson = await res.json();
+              detailMsg = errJson && errJson.error && errJson.error.message ? errJson.error.message : '';
+            } catch (e) {
+              // ignore
+            }
+
+            const err = new Error(detailMsg || ('HTTP ' + status));
+            err.status = status;
+            lastError = err;
+
+            if (status === 404 || status === 429 || status === 503) {
+              continue;
+            }
+            throw err;
+          } catch (err) {
+            lastError = err;
+            if (!err.status || err.status === 404 || err.status === 429 || err.status === 503) {
+              continue;
+            }
+            throw err;
+          }
+        }
+        throw lastError || new Error('通信に失敗しました');
+      }
+
+      function setAiPartnerTab(tabName) {
+        aiActiveTab = tabName === 'explain' ? 'explain' : 'recommend';
+        byId('aiTabRecommendBtn').classList.toggle('is-active', aiActiveTab === 'recommend');
+        byId('aiTabExplainBtn').classList.toggle('is-active', aiActiveTab === 'explain');
+        byId('aiRecommendPanel').classList.toggle('is-hidden', aiActiveTab !== 'recommend');
+        byId('aiExplainPanel').classList.toggle('is-hidden', aiActiveTab !== 'explain');
+      }
+
+      function updateAiExplainContextUi() {
+        const wrap = byId('aiExplainContextWrap');
+        const textEl = byId('aiExplainContextText');
+        const saveLogBtn = byId('saveExplainToLogBtn');
+        const book = aiContextBookId ? books.find(function (b) { return b.id === aiContextBookId; }) : null;
+
+        if (book) {
+          textEl.textContent = '読んでいる本：' + book.title;
+          wrap.classList.remove('is-hidden');
+          if (lastAiExplainAnswer) {
+            saveLogBtn.classList.remove('is-hidden');
+          }
+        } else {
+          aiContextBookId = '';
+          wrap.classList.add('is-hidden');
+          saveLogBtn.classList.add('is-hidden');
+        }
+      }
+
+      function openAiPartnerModal(tabName, contextBookId) {
+        setAiPartnerTab(tabName || 'recommend');
+        if (typeof contextBookId === 'string') {
+          aiContextBookId = contextBookId;
+        }
+        updateAiExplainContextUi();
+        byId('aiPartnerModal').classList.add('is-open');
+      }
+
+      function closeAiPartnerModal() {
+        byId('aiPartnerModal').classList.remove('is-open');
+      }
+
+      function copyTextSafely(text) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast('クリップボードにコピーしました');
+        } catch (e) {
+          showToast('コピーに失敗しました');
+        }
+      }
+
+      async function addRecommendedBookToWant(rec, btnEl) {
+        const already = books.some(function (b) {
+          return b.title === rec.title && b.author === rec.author;
+        });
+        if (already) {
+          showToast('すでに本棚に登録されています');
           return;
         }
-        if (!pref) return;
 
-        statusEl.textContent = '検索中...';
-        statusEl.classList.remove('is-hidden');
-        resultsEl.classList.add('is-hidden');
-        resultsEl.innerHTML = '';
+        const newBook = {
+          id: 'book-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+          title: rec.title || '',
+          author: rec.author || '',
+          isbn: '',
+          thickness: 2.0,
+          price: 0,
+          totalPages: 0,
+          currentPage: 0,
+          status: 'want',
+          isLibrary: false,
+          borrowedDate: '',
+          dueDate: '',
+          returnedDate: '',
+          finishedDate: '',
+          cover: '',
+          logs: rec.reason ? [{
+            id: 'log-' + Date.now(),
+            date: getTodayStr(0),
+            page: 0,
+            memo: '【選書メモ】' + rec.reason,
+            createdAt: Date.now()
+          }] : [],
+          createdAt: Date.now()
+        };
+
+        books.unshift(newBook);
+        saveBooks();
+        renderAll();
+        showToast('「気になる」に追加しました');
+
+        if (btnEl) {
+          btnEl.textContent = '追加済み';
+          btnEl.disabled = true;
+          btnEl.style.opacity = '0.6';
+        }
 
         try {
-          const url = 'https://api.calil.jp/library?appkey=' + encodeURIComponent(apiKey) + '&pref=' + encodeURIComponent(pref) + '&format=json';
-          const list = await jsonpRequest(url);
-          const uniqueMap = {};
-          (list || []).forEach(function (lib) {
-            if (lib.systemid && !uniqueMap[lib.systemid]) {
-              uniqueMap[lib.systemid] = lib.systemname || lib.formal || lib.systemid;
+          const found = await searchGoogleBooks([rec.title, rec.author].filter(Boolean).join(' '));
+          if (found && found.length > 0) {
+            const top = found[0];
+            if (top.isbn) newBook.isbn = top.isbn;
+            if (top.cover) newBook.cover = top.cover;
+            if (top.price > 0) newBook.price = top.price;
+            if (top.totalPages > 0) {
+              newBook.totalPages = top.totalPages;
+              newBook.thickness = estimateThicknessFromPages(top.totalPages);
             }
-          });
-          const ids = Object.keys(uniqueMap);
-          if (ids.length === 0) {
-            statusEl.textContent = '見つかりませんでした（例：兵庫県、東京都）。';
-            return;
-          }
-
-          statusEl.textContent = ids.length + '件見つかりました（タップで追加）';
-          resultsEl.classList.remove('is-hidden');
-
-          ids.slice(0, 30).forEach(function (sysId) {
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = 'search-result-btn';
-            btn.innerHTML =
-              '<div class="search-result-info">' +
-                '<div class="search-result-title">' + escapeHtml(uniqueMap[sysId]) + '</div>' +
-                '<div class="search-result-sub">' + escapeHtml(sysId) + '</div>' +
-              '</div>';
-            btn.addEventListener('click', function () {
-              const input = byId('calilSystemIdsInput');
-              const existing = input.value.split(',').map(function (s) { return s.trim(); }).filter(Boolean);
-              if (existing.indexOf(sysId) === -1) existing.push(sysId);
-              input.value = existing.join(',');
-              showToast(sysId + ' を追加しました');
-            });
-            resultsEl.appendChild(btn);
-          });
-        } catch (e) {
-          statusEl.textContent = '図書館の検索に失敗しました。';
-        }
-      }
-
-      // =========================================================
-      // 11. JSON Export / Import
-      // =========================================================
-      function exportBooksJson() {
-        try {
-          const blob = new Blob([JSON.stringify({ books: books }, null, 2)], { type: 'application/json' });
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = 'tsundoku-backup-' + getTodayStr(0) + '.json';
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-          URL.revokeObjectURL(url);
-          showToast('JSONをエクスポートしました');
-        } catch (e) {
-          showToast('エクスポートに失敗しました');
-        }
-      }
-
-      function importBooksJson(file) {
-        const reader = new FileReader();
-        reader.onload = function (ev) {
-          try {
-            const parsed = JSON.parse(ev.target.result);
-            const importedList = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.books) ? parsed.books : null);
-            if (!importedList) throw new Error('invalid');
-            books = importedList;
             saveBooks();
-            closeSettingsModal();
             renderAll();
-            showToast(books.length + '冊のデータを復元しました');
-          } catch (e) {
-            showToast('JSONの読み込みに失敗しました');
+          }
+        } catch (e) {
+          // ignore background lookup errors
+        }
+      }
+
+      async function runAiBookRecommendation(e) {
+        e.preventDefault();
+        const moodText = byId('aiMoodInput').value.trim();
+        const useShelf = byId('aiUseShelfInput').checked;
+        const loadingEl = byId('aiRecommendLoading');
+        const errEl = byId('aiRecommendError');
+        const resultsEl = byId('aiRecommendResults');
+        const btnEl = byId('runAiRecommendBtn');
+
+        if (!moodText) {
+          showToast('今の気分やテーマを入力してください');
+          return;
+        }
+
+        btnEl.disabled = true;
+        errEl.classList.add('is-hidden');
+        resultsEl.innerHTML = '';
+        loadingEl.classList.remove('is-hidden');
+
+        let shelfLines = '';
+        if (useShelf && books.length > 0) {
+          const refBooks = books.slice(0, 15).map(function (b) {
+            return '・「' + b.title + '」' + (b.author ? '（' + b.author + '）' : '') + ' [' + getStatusLabel(b.status) + ']';
+          });
+          shelfLines = '\n\n【これまで好きだった本・本棚にある本（参考）】\n' + refBooks.join('\n') + '\n※すでに本棚にある本とは別の本を優先して選んでください。';
+        }
+
+        const userQuery = '【今の気分やテーマ】\n' + moodText + shelfLines;
+
+        const payload = {
+          contents: [{ parts: [{ text: userQuery }] }],
+          systemInstruction: {
+            parts: [{ text: AI_RECOMMEND_SYSTEM_PROMPT }]
+          },
+          generationConfig: {
+            responseMimeType: 'application/json',
+            responseSchema: {
+              type: 'ARRAY',
+              items: {
+                type: 'OBJECT',
+                properties: {
+                  title: { type: 'STRING' },
+                  author: { type: 'STRING' },
+                  reason: { type: 'STRING' }
+                },
+                required: ['title', 'author', 'reason']
+              }
+            }
           }
         };
-        reader.readAsText(file);
+
+        try {
+          const result = await callGeminiApiWithBackoff(payload);
+          const rawText = result && result.candidates && result.candidates[0] && result.candidates[0].content && result.candidates[0].content.parts && result.candidates[0].content.parts[0] && result.candidates[0].content.parts[0].text;
+          if (!rawText) throw new Error('提案を取得できませんでした');
+
+          const parsed = JSON.parse(rawText);
+          const list = Array.isArray(parsed) ? parsed.slice(0, 3) : [];
+          if (list.length === 0) throw new Error('提案が空でした');
+
+          list.forEach(function (rec) {
+            const card = document.createElement('div');
+            card.className = 'ai-rec-card';
+
+            const amazonHref = buildAmazonUrl({ title: rec.title, author: rec.author });
+            card.innerHTML =
+              '<div>' +
+                '<h4 class="ai-rec-title">' + escapeHtml(rec.title) + '</h4>' +
+                '<p class="ai-rec-author">' + escapeHtml(rec.author) + '</p>' +
+              '</div>' +
+              '<p class="ai-rec-reason">' + escapeHtml(rec.reason) + '</p>' +
+              '<div class="ai-rec-actions">' +
+                '<a href="' + escapeHtml(amazonHref) + '" target="_blank" rel="noopener noreferrer" class="pill-btn pill-btn--sm pill-btn--ghost">Amazon</a>' +
+                '<button type="button" class="pill-btn pill-btn--sm pill-btn--black js-add-rec-btn">気になるに追加</button>' +
+              '</div>';
+
+            const addBtn = card.querySelector('.js-add-rec-btn');
+            addBtn.addEventListener('click', function () {
+              addRecommendedBookToWant(rec, addBtn);
+            });
+
+            resultsEl.appendChild(card);
+          });
+        } catch (err) {
+          errEl.textContent = (err && (err.status === 400 || err.status === 403))
+            ? '設定画面からGemini APIキーを登録してください。'
+            : '選書に失敗しました。少し時間をおいてもう一度お試しください。';
+          errEl.classList.remove('is-hidden');
+        } finally {
+          loadingEl.classList.add('is-hidden');
+          btnEl.disabled = false;
+        }
+      }
+
+      async function runAiExplainTerm(e) {
+        e.preventDefault();
+        const queryText = byId('aiExplainInput').value.trim();
+        const loadingEl = byId('aiExplainLoading');
+        const errEl = byId('aiExplainError');
+        const answerBox = byId('aiExplainAnswerBox');
+        const answerTextEl = byId('aiExplainAnswerText');
+        const saveLogBtn = byId('saveExplainToLogBtn');
+        const btnEl = byId('runAiExplainBtn');
+
+        if (!queryText) {
+          showToast('知りたい言葉や一文を入力してください');
+          return;
+        }
+
+        btnEl.disabled = true;
+        errEl.classList.add('is-hidden');
+        answerBox.classList.add('is-hidden');
+        loadingEl.classList.remove('is-hidden');
+
+        const book = aiContextBookId ? books.find(function (b) { return b.id === aiContextBookId; }) : null;
+        let userPrompt = '以下の言葉・一文について、やさしく噛み砕いて説明してください。\n\n' + queryText;
+        if (book) {
+          userPrompt = '今読んでいる本：『' + book.title + '』' + (book.author ? '（' + book.author + '）' : '') + '\n\n' + userPrompt;
+        }
+
+        const payload = {
+          contents: [{ parts: [{ text: userPrompt }] }],
+          systemInstruction: {
+            parts: [{ text: AI_EXPLAIN_SYSTEM_PROMPT }]
+          }
+        };
+
+        try {
+          const result = await callGeminiApiWithBackoff(payload);
+          const text = result && result.candidates && result.candidates[0] && result.candidates[0].content && result.candidates[0].content.parts && result.candidates[0].content.parts[0] && result.candidates[0].content.parts[0].text;
+          if (!text) throw new Error('回答を取得できませんでした');
+
+          lastAiExplainQuery = queryText;
+          lastAiExplainAnswer = text.trim();
+          answerTextEl.textContent = lastAiExplainAnswer;
+          answerBox.classList.remove('is-hidden');
+          saveLogBtn.classList.toggle('is-hidden', !book);
+        } catch (err) {
+          errEl.textContent = (err && (err.status === 400 || err.status === 403))
+            ? '設定画面からGemini APIキーを登録してください。'
+            : '解説の取得に失敗しました。少し時間をおいてもう一度お試しください。';
+          errEl.classList.remove('is-hidden');
+        } finally {
+          loadingEl.classList.add('is-hidden');
+          btnEl.disabled = false;
+        }
+      }
+
+      async function extractTextFromPhotoForExplain(file) {
+        if (!file) return;
+        const statusEl = byId('aiExplainOcrStatus');
+        const previewWrap = byId('aiExplainOcrPreview');
+        const thumbEl = byId('aiExplainOcrThumb');
+        const previewTextEl = byId('aiExplainOcrPreviewText');
+        const camBtn = byId('aiExplainCameraBtn');
+        const photoBtn = byId('aiExplainPhotoBtn');
+        const explainBtn = byId('runAiExplainBtn');
+
+        camBtn.disabled = true;
+        photoBtn.disabled = true;
+        explainBtn.disabled = true;
+        statusEl.className = 'status-text';
+        statusEl.textContent = '写真から文章を読み取っています...';
+        statusEl.classList.remove('is-hidden');
+
+        try {
+          const dataUrl = await resizeImageToDataUrl(file, 1400, 0.85);
+          const base64Data = dataUrl.split(',')[1] || '';
+          if (!base64Data) throw new Error('画像の変換に失敗しました');
+
+          thumbEl.src = dataUrl;
+          previewTextEl.textContent = '文字を読み取り中...';
+          previewWrap.classList.remove('is-hidden');
+
+          const payload = {
+            contents: [{
+              parts: [
+                {
+                  text: 'この本のページの写真に写っている文章を、余計な前置きや解説は付けずにテキストとして正確に書き出してください。縦書き・横書きを問わず自然な読み順で出力してください。'
+                },
+                {
+                  inlineData: {
+                    mimeType: 'image/jpeg',
+                    data: base64Data
+                  }
+                }
+              ]
+            }]
+          };
+
+          const result = await callGeminiApiWithBackoff(payload);
+          const extracted = result && result.candidates && result.candidates[0] && result.candidates[0].content && result.candidates[0].content.parts && result.candidates[0].content.parts[0] && result.candidates[0].content.parts[0].text;
+          if (!extracted || !extracted.trim()) {
+            throw new Error('文字を読み取れませんでした');
+          }
+
+          byId('aiExplainInput').value = extracted.trim();
+          previewTextEl.textContent = '文章を読み取りました';
+          statusEl.textContent = '読み取り完了！気になる一文だけ残して「噛み砕いて説明してもらう」を押してください。';
+          statusEl.classList.add('status-text--success');
+          showToast('写真から文章を読み取りました');
+        } catch (err) {
+          previewTextEl.textContent = '読み取りに失敗しました';
+          statusEl.textContent = (err && (err.status === 400 || err.status === 403))
+            ? '設定画面からGemini APIキーを登録してください。'
+            : '文字の読み取りに失敗しました。明るい場所で文字にピントを合わせて再度お試しください。';
+          statusEl.classList.add('status-text--error');
+        } finally {
+          camBtn.disabled = false;
+          photoBtn.disabled = false;
+          explainBtn.disabled = false;
+        }
+      }
+
+      function saveAiExplainToReadingLog() {
+        const book = aiContextBookId ? books.find(function (b) { return b.id === aiContextBookId; }) : null;
+        if (!book || !lastAiExplainAnswer) return;
+
+        if (!Array.isArray(book.logs)) {
+          book.logs = [];
+        }
+
+        const shortQuery = lastAiExplainQuery.length > 40 ? (lastAiExplainQuery.slice(0, 40) + '…') : lastAiExplainQuery;
+        book.logs.unshift({
+          id: 'log-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+          date: getTodayStr(0),
+          page: parseInt(book.currentPage, 10) || 0,
+          memo: '【言葉メモ：' + shortQuery + '】\n' + lastAiExplainAnswer,
+          createdAt: Date.now()
+        });
+
+        saveBooks();
+        renderAll();
+        if (byId('bookDetailModal').classList.contains('is-open') && byId('detailBookIdInput').value === book.id) {
+          renderBookDetail(book.id);
+        }
+        showToast('読書ログにメモしました');
       }
 
       // =========================================================
@@ -4341,10 +4910,18 @@
 
         onEl(byId('openAddModalBtn'), 'click', openAddModal);
         onEl(byId('closeBookModalBtn'), 'click', closeBookModal);
+        onEl(byId('openAiPartnerBtn'), 'click', function () {
+          openAiPartnerModal('recommend', '');
+        });
+        onEl(byId('closeAiPartnerModalBtn'), 'click', closeAiPartnerModal);
         onEl(byId('openSettingsBtn'), 'click', openSettingsModal);
         onEl(byId('closeSettingsModalBtn'), 'click', closeSettingsModal);
         onEl(byId('closePageProgressModalBtn'), 'click', closePageProgressModal);
         onEl(byId('closeDetailModalBtn'), 'click', closeBookDetailModal);
+        onEl(byId('detailAskAiBtn'), 'click', function () {
+          const bookId = byId('detailBookIdInput').value;
+          openAiPartnerModal('explain', bookId || '');
+        });
         onEl(byId('detailEditBookBtn'), 'click', function () {
           const bookId = byId('detailBookIdInput').value;
           if (bookId) {
@@ -4361,7 +4938,51 @@
         onEl(byId('openBarcodeBtn'), 'click', openBarcodeModal);
         onEl(byId('closeBarcodeModalBtn'), 'click', closeBarcodeModal);
 
-        ['bookModal', 'settingsModal', 'pageProgressModal', 'bookDetailModal'].forEach(function (modalId) {
+        // AI Partner events
+        document.querySelectorAll('[data-ai-tab]').forEach(function (btn) {
+          onEl(btn, 'click', function () {
+            setAiPartnerTab(btn.getAttribute('data-ai-tab'));
+          });
+        });
+        document.querySelectorAll('[data-mood-preset]').forEach(function (btn) {
+          onEl(btn, 'click', function () {
+            byId('aiMoodInput').value = btn.getAttribute('data-mood-preset');
+          });
+        });
+        onEl(byId('aiRecommendForm'), 'submit', runAiBookRecommendation);
+        onEl(byId('aiExplainForm'), 'submit', runAiExplainTerm);
+        onEl(byId('aiExplainCameraBtn'), 'click', function () {
+          byId('aiExplainCameraInput').click();
+        });
+        onEl(byId('aiExplainPhotoBtn'), 'click', function () {
+          byId('aiExplainPhotoInput').click();
+        });
+        onEl(byId('aiExplainCameraInput'), 'change', function (e) {
+          const file = e.target.files && e.target.files[0];
+          if (file) extractTextFromPhotoForExplain(file);
+          e.target.value = '';
+        });
+        onEl(byId('aiExplainPhotoInput'), 'change', function (e) {
+          const file = e.target.files && e.target.files[0];
+          if (file) extractTextFromPhotoForExplain(file);
+          e.target.value = '';
+        });
+        onEl(byId('aiExplainOcrClearBtn'), 'click', function () {
+          byId('aiExplainOcrPreview').classList.add('is-hidden');
+          byId('aiExplainOcrThumb').src = '';
+          byId('aiExplainOcrStatus').classList.add('is-hidden');
+          byId('aiExplainInput').value = '';
+        });
+        onEl(byId('clearAiExplainContextBtn'), 'click', function () {
+          aiContextBookId = '';
+          updateAiExplainContextUi();
+        });
+        onEl(byId('copyAiExplainBtn'), 'click', function () {
+          if (lastAiExplainAnswer) copyTextSafely(lastAiExplainAnswer);
+        });
+        onEl(byId('saveExplainToLogBtn'), 'click', saveAiExplainToReadingLog);
+
+        ['bookModal', 'settingsModal', 'pageProgressModal', 'bookDetailModal', 'aiPartnerModal'].forEach(function (modalId) {
           onEl(byId(modalId), 'click', function (e) {
             if (e.target === e.currentTarget) {
               e.currentTarget.classList.remove('is-open');
@@ -4492,6 +5113,7 @@
           e.preventDefault();
           settings.calilApiKey = byId('calilApiKeyInput').value.trim();
           settings.calilSystemIds = byId('calilSystemIdsInput').value.trim();
+          settings.geminiApiKey = byId('geminiApiKeyInput').value.trim();
           saveSettings();
           closeSettingsModal();
           showToast('設定を保存しました');
