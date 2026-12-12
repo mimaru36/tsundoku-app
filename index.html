@@ -542,6 +542,10 @@
       box-shadow: var(--shadow-sm);
     }
 
+    .book-card--menu-open {
+      z-index: 35;
+    }
+
     .card-watermark-wrap {
       position: absolute;
       inset: 0;
@@ -3362,7 +3366,7 @@
           '</div>';
 
         return (
-          '<article class="book-card">' +
+          '<article class="book-card' + (isMenuOpen ? ' book-card--menu-open' : '') + '">' +
             (watermark ? '<div class="card-watermark-wrap"><div class="watermark-num card-watermark">' + escapeHtml(watermark) + '</div></div>' : '') +
             '<div class="card-inner">' +
               '<div class="card-top">' +
