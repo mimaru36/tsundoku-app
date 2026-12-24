@@ -36,6 +36,10 @@
               light: '#FEF0C7',
               pale: '#FFF9E6',
             },
+            mint: {
+              DEFAULT: '#5BB5A2',
+              light: '#E6F5F1',
+            },
             cream: {
               DEFAULT: '#FFF9F3',
               warm: '#FFF6EC',
@@ -205,7 +209,7 @@
         <div class="bg-cream-card rounded-[28px] p-4 border border-indigoDeep/5 shadow-sm">
           <div class="flex items-center justify-between mb-3">
             <h2 class="text-sm font-extrabold text-indigoDeep-dark">本のタワー</h2>
-            <span class="text-[10px] font-bold text-indigoDeep-light">タップして編集</span>
+            <span class="text-[10px] font-bold text-indigoDeep-light">タップして詳細・ログ</span>
           </div>
           <div class="tower-grid rounded-2xl p-4 min-h-[240px] flex flex-col justify-end items-center relative overflow-hidden">
             <div id="tower-stack-container" class="w-full flex flex-col-reverse items-center gap-1 z-10">
@@ -682,6 +686,154 @@
       </div>
     </div>
 
+    <!-- ==================== 本の詳細＆読書ログ・タイムラインモーダル ==================== -->
+    <div id="book-detail-modal" class="hidden fixed inset-0 z-40 bg-indigoDeep-dark/60 backdrop-blur-xs flex items-end sm:items-center justify-center">
+      <div class="w-full max-w-md max-h-[93vh] bg-cream rounded-t-[32px] sm:rounded-[32px] flex flex-col overflow-hidden shadow-2xl">
+        <!-- 上部サマリーヘッダー -->
+        <div class="bg-indigoDeep px-5 pt-5 pb-6 text-white shrink-0">
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span id="detail-color-dot" class="w-3.5 h-9 rounded-full shrink-0 bg-coral"></span>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span id="detail-status-badge" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-butter text-indigoDeep-dark">積読</span>
+                  <span id="detail-library-badge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-white/20 text-white">図書館</span>
+                </div>
+                <h2 id="detail-title" class="text-base font-extrabold text-white truncate mt-1">タイトル</h2>
+                <p id="detail-author" class="text-[11px] font-bold text-white/75 truncate">著者</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" id="btn-detail-edit-book" class="pressable px-3 py-1.5 rounded-full bg-white/15 text-white text-[11px] font-extrabold flex items-center gap-1" aria-label="本の情報を編集">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none">
+                  <path d="M4 20h4l10.5-10.5a2 2 0 00-2.8-2.8L5.2 17.2 4 20z" fill="#FCD97B"/>
+                </svg>
+                <span>編集</span>
+              </button>
+              <button type="button" id="btn-close-detail-modal" class="pressable w-8 h-8 rounded-full bg-white/15 text-white flex items-center justify-center" aria-label="閉じる">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- 進捗バー -->
+          <div class="mt-4 bg-white/10 rounded-2xl p-3">
+            <div class="flex items-center justify-between text-[11px] font-bold mb-1.5">
+              <span id="detail-progress-pct" class="text-butter">進捗 0%</span>
+              <span id="detail-progress-pages" class="text-white/90">0 / 240 P</span>
+            </div>
+            <div class="w-full h-2 bg-white/15 rounded-full overflow-hidden">
+              <div id="detail-progress-bar" class="h-full bg-butter rounded-full transition-all duration-300" style="width:0%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- スクロール領域 -->
+        <div class="flex-1 overflow-y-auto px-5 pt-4 pb-6 space-y-4">
+          <!-- クイック入力トグル＆フォーム -->
+          <div class="bg-cream-card rounded-[24px] p-4 border border-indigoDeep/10 shadow-sm space-y-3">
+            <button type="button" id="btn-toggle-log-form" class="pressable w-full flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="w-7 h-7 rounded-full bg-coral text-white flex items-center justify-center">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none">
+                    <rect x="10.7" y="5" width="2.6" height="14" rx="1.3" fill="#FFFFFF"/>
+                    <rect x="5" y="10.7" width="14" height="2.6" rx="1.3" fill="#FFFFFF"/>
+                  </svg>
+                </span>
+                <span id="log-form-toggle-label" class="text-xs font-extrabold text-indigoDeep-dark">読書ログを書く</span>
+              </div>
+              <svg id="log-form-chevron" class="w-4 h-4 text-indigoDeep-light transition-transform" viewBox="0 0 24 24" fill="none">
+                <path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+
+            <form id="log-form" class="hidden space-y-3 pt-2 border-t border-lavender">
+              <input type="hidden" id="log-field-id">
+
+              <!-- ログ種別チップ -->
+              <div>
+                <span class="block text-[10px] font-bold text-indigoDeep-light mb-1.5">ログの種類</span>
+                <div class="grid grid-cols-2 gap-1.5">
+                  <button type="button" data-log-type="memo" class="log-type-btn py-2 px-2.5 rounded-xl text-[11px] font-extrabold border flex items-center gap-1.5 transition-colors">
+                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" rx="4" fill="#FCD97B"/><path d="M8 9h8M8 13h8M8 17h5" stroke="#4D446F" stroke-width="2" stroke-linecap="round"/></svg>
+                    <span>感想・メモ</span>
+                  </button>
+                  <button type="button" data-log-type="quote" class="log-type-btn py-2 px-2.5 rounded-xl text-[11px] font-extrabold border flex items-center gap-1.5 transition-colors">
+                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" rx="4" fill="#EF6073"/><path d="M8.5 14.5c0-2 1-3.5 2.5-4.5M13.5 14.5c0-2 1-3.5 2.5-4.5" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/></svg>
+                    <span>印象的な一節</span>
+                  </button>
+                  <button type="button" data-log-type="insight" class="log-type-btn py-2 px-2.5 rounded-xl text-[11px] font-extrabold border flex items-center gap-1.5 transition-colors">
+                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="10" r="5" fill="#4D446F"/><rect x="9.5" y="16" width="5" height="3.5" rx="1.5" fill="#FCD97B"/></svg>
+                    <span>気づき・学び</span>
+                  </button>
+                  <button type="button" data-log-type="progress" class="log-type-btn py-2 px-2.5 rounded-xl text-[11px] font-extrabold border flex items-center gap-1.5 transition-colors">
+                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" rx="4" fill="#5BB5A2"/><path d="M8 12.5l2.8 2.8L16.5 9.5" stroke="#FFFFFF" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    <span>進捗メモ</span>
+                  </button>
+                </div>
+                <input type="hidden" id="log-field-type" value="memo">
+              </div>
+
+              <!-- 記録日時 -->
+              <div>
+                <label for="log-field-date" class="block text-[10px] font-bold text-indigoDeep-light mb-1">記録日時</label>
+                <input id="log-field-date" type="datetime-local" required class="w-full px-3 py-2 rounded-xl bg-cream border border-indigoDeep/10 text-xs font-bold text-indigoDeep-dark focus:outline-none focus:ring-2 focus:ring-coral">
+              </div>
+
+              <!-- ページ範囲 -->
+              <div class="space-y-1.5">
+                <span class="block text-[10px] font-bold text-indigoDeep-light">ページ範囲（任意）</span>
+                <div class="flex items-center gap-2">
+                  <input id="log-field-page-start" type="number" min="0" placeholder="開始P" class="w-full px-3 py-2 rounded-xl bg-cream border border-indigoDeep/10 text-xs font-bold text-indigoDeep-dark focus:outline-none focus:ring-2 focus:ring-coral">
+                  <span class="text-xs font-extrabold text-indigoDeep-light">〜</span>
+                  <input id="log-field-page-end" type="number" min="0" placeholder="終了P" class="w-full px-3 py-2 rounded-xl bg-cream border border-indigoDeep/10 text-xs font-bold text-indigoDeep-dark focus:outline-none focus:ring-2 focus:ring-coral">
+                </div>
+                <label class="flex items-center gap-2 cursor-pointer pt-0.5">
+                  <input id="log-field-sync-page" type="checkbox" checked class="w-4 h-4 accent-coral rounded">
+                  <span class="text-[11px] font-bold text-indigoDeep-dark">本の現在ページ数を自動更新する</span>
+                </label>
+              </div>
+
+              <!-- 本文 -->
+              <div>
+                <label for="log-field-text" class="block text-[10px] font-bold text-indigoDeep-light mb-1">メモ・本文 <span class="text-coral">*</span></label>
+                <textarea id="log-field-text" rows="3" required placeholder="読んだ感想や印象に残った言葉を記録..." class="w-full px-3 py-2 rounded-xl bg-cream border border-indigoDeep/10 text-xs font-bold text-indigoDeep-dark placeholder-indigoDeep-light focus:outline-none focus:ring-2 focus:ring-coral"></textarea>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <button type="button" id="btn-cancel-log-edit" class="hidden pressable px-3.5 py-2.5 rounded-xl bg-lavender text-indigoDeep text-xs font-extrabold">キャンセル</button>
+                <button type="submit" id="btn-submit-log" class="pressable flex-1 py-2.5 rounded-xl bg-coral text-white text-xs font-extrabold shadow-sm">ログを保存</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- タイムライン操作バー（並び替え＆種別フィルタ） -->
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-extrabold text-indigoDeep-dark">読書タイムライン <span id="detail-log-count" class="text-coral ml-1">0件</span></h3>
+              <div class="bg-lavender p-0.5 rounded-xl inline-flex gap-0.5">
+                <button type="button" data-log-sort="desc" class="log-sort-btn px-2.5 py-1 rounded-lg text-[10px] font-extrabold transition-colors">新しい順</button>
+                <button type="button" data-log-sort="asc" class="log-sort-btn px-2.5 py-1 rounded-lg text-[10px] font-extrabold transition-colors">古い順</button>
+              </div>
+            </div>
+
+            <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+              <button type="button" data-log-filter="all" class="log-filter-btn shrink-0 px-3 py-1.5 rounded-full text-[10px] font-extrabold transition-colors">すべて</button>
+              <button type="button" data-log-filter="memo" class="log-filter-btn shrink-0 px-3 py-1.5 rounded-full text-[10px] font-extrabold transition-colors">感想</button>
+              <button type="button" data-log-filter="quote" class="log-filter-btn shrink-0 px-3 py-1.5 rounded-full text-[10px] font-extrabold transition-colors">一節</button>
+              <button type="button" data-log-filter="insight" class="log-filter-btn shrink-0 px-3 py-1.5 rounded-full text-[10px] font-extrabold transition-colors">気づき</button>
+              <button type="button" data-log-filter="progress" class="log-filter-btn shrink-0 px-3 py-1.5 rounded-full text-[10px] font-extrabold transition-colors">進捗</button>
+            </div>
+          </div>
+
+          <!-- タイムライン本体 -->
+          <div id="detail-timeline-list" class="relative pl-7 space-y-3.5">
+            <!-- JSで描画 -->
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- ==================== データ管理・バックアップモーダル ==================== -->
     <div id="backup-modal" class="hidden fixed inset-0 z-50 bg-indigoDeep-dark/65 backdrop-blur-xs flex items-end sm:items-center justify-center">
       <div class="w-full max-w-md max-h-[92vh] bg-cream rounded-t-[32px] sm:rounded-[32px] p-5 overflow-y-auto shadow-2xl space-y-4">
@@ -701,14 +853,18 @@
         </div>
 
         <!-- 1. 現在の登録状況サマリー -->
-        <div class="bg-cream-card rounded-2xl p-4 border border-indigoDeep/10 grid grid-cols-2 gap-3">
+        <div class="bg-cream-card rounded-2xl p-4 border border-indigoDeep/10 grid grid-cols-3 gap-2">
           <div>
-            <div class="text-[10px] font-bold text-indigoDeep-light">現在の登録冊数</div>
-            <div id="backup-summary-count" class="text-lg font-extrabold text-indigoDeep-dark mt-0.5">0冊</div>
+            <div class="text-[10px] font-bold text-indigoDeep-light">登録冊数</div>
+            <div id="backup-summary-count" class="text-base font-extrabold text-indigoDeep-dark mt-0.5">0冊</div>
           </div>
           <div>
-            <div class="text-[10px] font-bold text-indigoDeep-light">最終バックアップ</div>
-            <div id="backup-summary-date" class="text-xs font-extrabold text-coral mt-1.5">未実施</div>
+            <div class="text-[10px] font-bold text-indigoDeep-light">読書ログ</div>
+            <div id="backup-summary-logs" class="text-base font-extrabold text-indigoDeep-dark mt-0.5">0件</div>
+          </div>
+          <div>
+            <div class="text-[10px] font-bold text-indigoDeep-light">最終保存</div>
+            <div id="backup-summary-date" class="text-[11px] font-extrabold text-coral mt-1">未実施</div>
           </div>
         </div>
 
@@ -902,6 +1058,33 @@
         sold: { label: '読んだけど売った', bg: 'bg-coral', text: 'text-white' }
       };
 
+      const LOG_TYPE_META = {
+        memo: {
+          label: '感想・メモ',
+          badgeCls: 'bg-butter-pale text-indigoDeep-dark border border-butter',
+          nodeBg: '#FCD97B',
+          svg: '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none"><path d="M6 7h12M6 12h12M6 17h8" stroke="#4D446F" stroke-width="2.4" stroke-linecap="round"/></svg>'
+        },
+        quote: {
+          label: '印象的な一節',
+          badgeCls: 'bg-coral-light text-coral border border-coral/20',
+          nodeBg: '#EF6073',
+          svg: '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none"><path d="M7.5 15c0-2.4 1.2-4.2 3-5.5M13.5 15c0-2.4 1.2-4.2 3-5.5" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/></svg>'
+        },
+        insight: {
+          label: '気づき・学び',
+          badgeCls: 'bg-lavender text-indigoDeep-dark border border-indigoDeep/15',
+          nodeBg: '#4D446F',
+          svg: '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="9.5" r="4.5" fill="#FCD97B"/><rect x="9.5" y="15.5" width="5" height="3" rx="1.2" fill="#FFFFFF"/></svg>'
+        },
+        progress: {
+          label: '進捗メモ',
+          badgeCls: 'bg-mint-light text-indigoDeep-dark border border-mint/30',
+          nodeBg: '#5BB5A2',
+          svg: '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none"><path d="M6.5 12.5l3.5 3.5 7.5-7.5" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+        }
+      };
+
       const EMPTY_BOOK_SVG = `
         <svg class="w-16 h-16 mx-auto mb-2" viewBox="0 0 64 64" fill="none">
           <rect x="12" y="38" width="40" height="10" rx="4" fill="#4D446F"/>
@@ -922,7 +1105,11 @@
         reportMetric: 'amount',
         selectedMonth: null,
         importMode: 'replace',
-        assistTab: 'amazon'
+        assistTab: 'amazon',
+        detailBookId: null,
+        logSort: 'desc',
+        logFilter: 'all',
+        logFormOpen: false
       };
 
       let html5Qrcode = null;
@@ -944,6 +1131,29 @@
         const m = String(d.getMonth() + 1).padStart(2, '0');
         const day = String(d.getDate()).padStart(2, '0');
         return `${y}-${m}-${day}`;
+      }
+
+      function getNowDateTimeLocal() {
+        const d = new Date();
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        const hh = String(d.getHours()).padStart(2, '0');
+        const mm = String(d.getMinutes()).padStart(2, '0');
+        return `${y}-${m}-${day}T${hh}:${mm}`;
+      }
+
+      function formatLogDateDisplay(dtStr) {
+        if (!dtStr) return '';
+        const normalized = dtStr.includes('T') ? dtStr : `${dtStr}T00:00`;
+        const d = new Date(normalized);
+        if (isNaN(d.getTime())) return dtStr;
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        const hh = String(d.getHours()).padStart(2, '0');
+        const mm = String(d.getMinutes()).padStart(2, '0');
+        return `${y}/${m}/${day} ${hh}:${mm}`;
       }
 
       function addDaysISO(baseDate, offsetDays) {
@@ -1041,7 +1251,10 @@
           if (raw) {
             const parsed = JSON.parse(raw);
             if (Array.isArray(parsed)) {
-              state.books = parsed;
+              state.books = parsed.map(b => ({
+                ...b,
+                logs: Array.isArray(b.logs) ? b.logs : []
+              }));
               return;
             }
           }
@@ -1207,7 +1420,7 @@
           const isLightBg = book.color === '#FCD97B';
           const textColor = isLightBg ? 'text-indigoDeep-dark' : 'text-white';
           return `
-            <button type="button" data-edit-id="${book.id}" style="height:${heightPx}px; width:${widthPct}%; background-color:${book.color};" class="pressable rounded-lg px-3 flex items-center justify-between shadow-sm border border-black/5 ${textColor} overflow-hidden">
+            <button type="button" data-open-detail="${book.id}" style="height:${heightPx}px; width:${widthPct}%; background-color:${book.color};" class="pressable rounded-lg px-3 flex items-center justify-between shadow-sm border border-black/5 ${textColor} overflow-hidden">
               <span class="text-[11px] font-extrabold truncate pr-2">${escapeHtml(book.title)}</span>
               <span class="text-[9px] font-bold opacity-80 shrink-0">${book.pages}P</span>
             </button>
@@ -1286,10 +1499,11 @@
 
           const isWishlist = b.status === 'wishlist';
           const dateLabel = b.isLibrary ? '借入' : isWishlist ? '登録' : '購入';
+          const logCount = Array.isArray(b.logs) ? b.logs.length : 0;
 
           return `
             <div class="bg-cream-card rounded-[22px] p-3.5 border border-indigoDeep/5 shadow-sm space-y-2.5">
-              <div data-edit-id="${b.id}" class="pressable cursor-pointer flex gap-3 items-stretch">
+              <div data-open-detail="${b.id}" class="pressable cursor-pointer flex gap-3 items-stretch">
                 <div class="w-3 rounded-full shrink-0" style="background-color:${b.color};"></div>
                 <div class="flex-1 min-w-0">
                   <div class="flex items-start justify-between gap-2">
@@ -1318,6 +1532,10 @@
                       <span>${dateLabel}: ${b.purchaseDate || '-'}</span>
                     </div>
                     <div class="flex items-center gap-1.5">
+                      <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold ${logCount > 0 ? 'bg-butter-pale text-indigoDeep-dark border border-butter' : 'bg-lavender text-indigoDeep-light'}">
+                        <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" rx="4" fill="#EF6073"/><path d="M8 9h8M8 13h8M8 17h5" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/></svg>
+                        <span>ログ ${logCount}件</span>
+                      </span>
                       ${b.isLibrary ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-indigoDeep text-white">図書館</span>' : ''}
                       ${returnBadge}
                     </div>
@@ -1409,7 +1627,7 @@
 
         allEl.innerHTML = libBooks.map(b => `
           <div class="bg-cream-card rounded-[22px] p-3.5 border border-indigoDeep/5 shadow-sm space-y-2.5">
-            <div data-edit-id="${b.id}" class="cursor-pointer flex items-start justify-between gap-2">
+            <div data-open-detail="${b.id}" class="cursor-pointer flex items-start justify-between gap-2">
               <div class="min-w-0">
                 <div class="text-sm font-extrabold text-indigoDeep-dark truncate">${escapeHtml(b.title)}</div>
                 <div class="text-[11px] font-bold text-indigoDeep-light">${escapeHtml(b.author || '著者未登録')} ・ 節約 ${formatYen(b.price)}</div>
@@ -1419,7 +1637,7 @@
               </span>
             </div>
             <div class="flex items-center justify-between pt-2 border-t border-lavender">
-              <span class="text-[10px] font-bold text-indigoDeep-light">返却予定: ${b.returnDate || '未設定'}</span>
+              <span class="text-[10px] font-bold text-indigoDeep-light">返却予定: ${b.returnDate || '未設定'} ・ ログ ${(b.logs || []).length}件</span>
               <button type="button" data-toggle-return="${b.id}" class="pressable px-3 py-1.5 rounded-full text-[11px] font-extrabold ${b.returned ? 'bg-lavender text-indigoDeep-dark' : 'bg-indigoDeep text-white'}">
                 ${b.returned ? '未返却に戻す' : '返却済みにする'}
               </button>
@@ -1708,7 +1926,9 @@
          BACKUP & DATA MANAGEMENT MODAL
          ============================================================ */
       function renderBackupModalSummary() {
+        const totalLogs = state.books.reduce((s, b) => s + (Array.isArray(b.logs) ? b.logs.length : 0), 0);
         document.getElementById('backup-summary-count').textContent = `${state.books.length}冊`;
+        document.getElementById('backup-summary-logs').textContent = `${totalLogs}件`;
         document.getElementById('backup-summary-date').textContent = formatDateTimeJP(getLastBackupISO());
         document.querySelectorAll('.import-mode-btn').forEach(btn => {
           const active = btn.dataset.importMode === state.importMode;
@@ -1763,6 +1983,7 @@
         }
 
         const validStatuses = ['wishlist', 'tsundoku', 'reading', 'read', 'sold'];
+        const validLogTypes = ['memo', 'quote', 'insight', 'progress'];
         const sanitized = parsed
           .filter(item => item && typeof item === 'object' && typeof item.title === 'string' && item.title.trim() !== '')
           .map((item, idx) => ({
@@ -1779,7 +2000,20 @@
             returned: Boolean(item.returned),
             status: validStatuses.includes(item.status) ? item.status : 'tsundoku',
             currentPage: Math.max(0, parseInt(item.currentPage, 10) || 0),
-            soldPrice: Math.max(0, parseInt(item.soldPrice, 10) || 0)
+            soldPrice: Math.max(0, parseInt(item.soldPrice, 10) || 0),
+            logs: Array.isArray(item.logs)
+              ? item.logs
+                  .filter(l => l && typeof l === 'object' && typeof l.text === 'string' && l.text.trim() !== '')
+                  .map((l, lIdx) => ({
+                    id: typeof l.id === 'string' && l.id ? l.id : `log-${Date.now()}-${idx}-${lIdx}`,
+                    type: validLogTypes.includes(l.type) ? l.type : 'memo',
+                    date: typeof l.date === 'string' && l.date ? l.date : getNowDateTimeLocal(),
+                    pageStart: l.pageStart !== null && l.pageStart !== '' && !isNaN(parseInt(l.pageStart, 10)) ? Math.max(0, parseInt(l.pageStart, 10)) : null,
+                    pageEnd: l.pageEnd !== null && l.pageEnd !== '' && !isNaN(parseInt(l.pageEnd, 10)) ? Math.max(0, parseInt(l.pageEnd, 10)) : null,
+                    text: String(l.text).trim(),
+                    createdAt: l.createdAt || new Date().toISOString()
+                  }))
+              : []
           }));
 
         if (state.importMode === 'replace') {
@@ -1968,6 +2202,188 @@
 
       function closeBookModal() {
         document.getElementById('book-modal').classList.add('hidden');
+      }
+
+      /* ============================================================
+         BOOK DETAIL & READING LOG TIMELINE MODAL
+         ============================================================ */
+      function setLogTypeSelection(typeVal) {
+        document.getElementById('log-field-type').value = typeVal;
+        document.querySelectorAll('.log-type-btn').forEach(btn => {
+          const active = btn.dataset.logType === typeVal;
+          btn.className = active
+            ? 'log-type-btn py-2 px-2.5 rounded-xl text-[11px] font-extrabold border flex items-center gap-1.5 transition-colors bg-indigoDeep text-white border-indigoDeep'
+            : 'log-type-btn py-2 px-2.5 rounded-xl text-[11px] font-extrabold border flex items-center gap-1.5 transition-colors bg-cream text-indigoDeep-dark border-indigoDeep/10';
+        });
+      }
+
+      function setLogFormOpen(isOpen) {
+        state.logFormOpen = isOpen;
+        document.getElementById('log-form').classList.toggle('hidden', !isOpen);
+        document.getElementById('log-form-chevron').style.transform = isOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+      }
+
+      function resetLogForm() {
+        document.getElementById('log-field-id').value = '';
+        document.getElementById('log-field-date').value = getNowDateTimeLocal();
+        document.getElementById('log-field-page-start').value = '';
+        document.getElementById('log-field-page-end').value = '';
+        document.getElementById('log-field-sync-page').checked = true;
+        document.getElementById('log-field-text').value = '';
+        document.getElementById('log-form-toggle-label').textContent = '読書ログを書く';
+        document.getElementById('btn-submit-log').textContent = 'ログを保存';
+        document.getElementById('btn-cancel-log-edit').classList.add('hidden');
+        setLogTypeSelection('memo');
+      }
+
+      function openBookDetailModal(bookId) {
+        const book = state.books.find(b => b.id === bookId);
+        if (!book) return;
+        state.detailBookId = bookId;
+        state.logFilter = 'all';
+        resetLogForm();
+        setLogFormOpen(false);
+        renderBookDetailModal();
+        document.getElementById('book-detail-modal').classList.remove('hidden');
+      }
+
+      function closeBookDetailModal() {
+        document.getElementById('book-detail-modal').classList.add('hidden');
+        state.detailBookId = null;
+      }
+
+      function renderBookDetailModal() {
+        const book = state.books.find(b => b.id === state.detailBookId);
+        if (!book) {
+          closeBookDetailModal();
+          return;
+        }
+        if (!Array.isArray(book.logs)) book.logs = [];
+
+        const meta = STATUS_META[book.status] || STATUS_META.tsundoku;
+        const pct = book.pages > 0 ? Math.min(100, Math.round(((book.currentPage || 0) / book.pages) * 100)) : 0;
+
+        document.getElementById('detail-color-dot').style.backgroundColor = book.color || '#EF6073';
+        const statusBadge = document.getElementById('detail-status-badge');
+        statusBadge.textContent = meta.label;
+        statusBadge.className = `px-2 py-0.5 rounded-full text-[10px] font-extrabold ${meta.bg} ${meta.text}`;
+        document.getElementById('detail-library-badge').classList.toggle('hidden', !book.isLibrary);
+        document.getElementById('detail-title').textContent = book.title;
+        document.getElementById('detail-author').textContent = book.author || '著者未登録';
+        document.getElementById('detail-progress-pct').textContent = `進捗 ${pct}%`;
+        document.getElementById('detail-progress-pages').textContent = `${book.currentPage || 0} / ${book.pages} P`;
+        document.getElementById('detail-progress-bar').style.width = `${pct}%`;
+
+        // 並び替え・フィルタボタンの状態
+        document.querySelectorAll('.log-sort-btn').forEach(btn => {
+          const active = btn.dataset.logSort === state.logSort;
+          btn.className = active
+            ? 'log-sort-btn px-2.5 py-1 rounded-lg text-[10px] font-extrabold transition-colors bg-cream-card text-indigoDeep-dark shadow-xs'
+            : 'log-sort-btn px-2.5 py-1 rounded-lg text-[10px] font-extrabold transition-colors text-indigoDeep-light';
+        });
+        document.querySelectorAll('.log-filter-btn').forEach(btn => {
+          const active = btn.dataset.logFilter === state.logFilter;
+          btn.className = active
+            ? 'log-filter-btn shrink-0 px-3 py-1.5 rounded-full text-[10px] font-extrabold transition-colors bg-indigoDeep text-white'
+            : 'log-filter-btn shrink-0 px-3 py-1.5 rounded-full text-[10px] font-extrabold transition-colors bg-cream-card text-indigoDeep-light border border-indigoDeep/10';
+        });
+
+        const filteredLogs = book.logs
+          .filter(l => state.logFilter === 'all' || l.type === state.logFilter)
+          .slice()
+          .sort((a, b) => {
+            const cmp = String(a.date || '').localeCompare(String(b.date || ''));
+            return state.logSort === 'desc' ? -cmp : cmp;
+          });
+
+        document.getElementById('detail-log-count').textContent = `${book.logs.length}件`;
+
+        const timelineEl = document.getElementById('detail-timeline-list');
+        const originLabel = book.isLibrary
+          ? '図書館で借りた'
+          : book.status === 'wishlist'
+            ? '気になる本に登録'
+            : '本棚へお迎え（購入）';
+
+        const milestoneHtml = `
+          <div class="relative">
+            <span class="absolute -left-7 top-1.5 w-6 h-6 rounded-full bg-butter border-2 border-cream flex items-center justify-center shadow-xs z-10">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none">
+                <path d="M12 4l2.2 4.6 5 .7-3.6 3.5.9 5L12 15.4 7.5 17.8l.9-5-3.6-3.5 5-.7L12 4z" fill="#4D446F"/>
+              </svg>
+            </span>
+            <div class="bg-butter-pale/80 rounded-2xl px-3.5 py-2.5 border border-butter">
+              <div class="text-[10px] font-bold text-indigoDeep-light">${escapeHtml(book.purchaseDate || '日付未設定')}</div>
+              <div class="text-xs font-extrabold text-indigoDeep-dark mt-0.5">${originLabel}</div>
+            </div>
+          </div>
+        `;
+
+        if (book.logs.length === 0) {
+          timelineEl.innerHTML = `
+            <div class="absolute left-[11px] top-3 bottom-3 w-0.5 bg-indigoDeep/15"></div>
+            <div class="bg-cream-card rounded-2xl p-5 border border-indigoDeep/5 text-center space-y-2">
+              <svg class="w-12 h-12 mx-auto" viewBox="0 0 48 48" fill="none">
+                <rect x="8" y="8" width="32" height="32" rx="8" fill="#FFF6EC"/>
+                <path d="M16 18h16M16 24h16M16 30h10" stroke="#4D446F" stroke-width="2.8" stroke-linecap="round"/>
+                <circle cx="34" cy="32" r="5" fill="#EF6073"/>
+              </svg>
+              <div class="text-xs font-extrabold text-indigoDeep-dark">まだ読書ログがありません</div>
+              <p class="text-[10px] font-medium text-indigoDeep-light">上の「読書ログを書く」から、感想や印象的な一節を残してみましょう。</p>
+            </div>
+            ${milestoneHtml}
+          `;
+          return;
+        }
+
+        const logsHtml = filteredLogs.length === 0
+          ? '<div class="bg-cream-card rounded-2xl p-4 text-center text-[11px] font-bold text-indigoDeep-light">この種類のログはまだありません</div>'
+          : filteredLogs.map(log => {
+              const tMeta = LOG_TYPE_META[log.type] || LOG_TYPE_META.memo;
+              let pageBadge = '';
+              if (log.pageStart !== null && log.pageEnd !== null) {
+                pageBadge = `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-cream text-indigoDeep-dark border border-indigoDeep/10">p.${log.pageStart}〜${log.pageEnd}</span>`;
+              } else if (log.pageStart !== null) {
+                pageBadge = `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-cream text-indigoDeep-dark border border-indigoDeep/10">p.${log.pageStart}</span>`;
+              } else if (log.pageEnd !== null) {
+                pageBadge = `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-cream text-indigoDeep-dark border border-indigoDeep/10">〜p.${log.pageEnd}</span>`;
+              }
+
+              const bodyHtml = log.type === 'quote'
+                ? `<div class="mt-2 pl-3 py-2 pr-2.5 rounded-r-xl bg-cream border-l-4 border-coral text-xs font-bold text-indigoDeep-dark whitespace-pre-wrap leading-relaxed">${escapeHtml(log.text)}</div>`
+                : `<p class="mt-2 text-xs font-medium text-indigoDeep-dark whitespace-pre-wrap leading-relaxed">${escapeHtml(log.text)}</p>`;
+
+              return `
+                <div class="relative">
+                  <span class="absolute -left-7 top-2 w-6 h-6 rounded-full border-2 border-cream flex items-center justify-center shadow-xs z-10" style="background-color:${tMeta.nodeBg};">
+                    ${tMeta.svg}
+                  </span>
+                  <div class="bg-cream-card rounded-2xl p-3.5 border border-indigoDeep/10 shadow-xs">
+                    <div class="flex items-start justify-between gap-2">
+                      <div class="flex flex-wrap items-center gap-1.5">
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${tMeta.badgeCls}">${tMeta.label}</span>
+                        ${pageBadge}
+                      </div>
+                      <div class="flex items-center gap-1 shrink-0">
+                        <button type="button" data-edit-log="${log.id}" class="pressable w-7 h-7 rounded-full bg-lavender text-indigoDeep flex items-center justify-center" aria-label="ログを編集">
+                          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none"><path d="M4 20h4l10.5-10.5a2 2 0 00-2.8-2.8L5.2 17.2 4 20z" fill="#4D446F"/></svg>
+                        </button>
+                        <button type="button" data-delete-log="${log.id}" class="pressable w-7 h-7 rounded-full bg-coral-light text-coral flex items-center justify-center" aria-label="ログを削除">
+                          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none"><path d="M6 7h12M9 7V5h6v2M8 7l1 12h6l1-12" stroke="#EF6073" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        </button>
+                      </div>
+                    </div>
+                    <div class="text-[10px] font-bold text-indigoDeep-light mt-1">${formatLogDateDisplay(log.date)}</div>
+                    ${bodyHtml}
+                  </div>
+                </div>
+              `;
+            }).join('');
+
+        timelineEl.innerHTML = `
+          <div class="absolute left-[11px] top-3 bottom-3 w-0.5 bg-indigoDeep/15"></div>
+          ${state.logSort === 'asc' ? milestoneHtml + logsHtml : logsHtml + milestoneHtml}
+        `;
       }
 
       /* ============================================================
@@ -2209,12 +2625,145 @@
             return;
           }
 
+          // 本の詳細＆読書ログモーダル起動
+          const detailTarget = e.target.closest('[data-open-detail]');
+          if (detailTarget) {
+            openBookDetailModal(detailTarget.dataset.openDetail);
+            return;
+          }
+
           // 編集モーダル起動
           const editTarget = e.target.closest('[data-edit-id]');
           if (editTarget) {
             const id = editTarget.dataset.editId;
             const book = state.books.find(b => b.id === id);
             if (book) openBookModal(book, { defaultLibrary: !!book.isLibrary });
+          }
+        });
+
+        // 詳細＆読書ログモーダル操作
+        document.getElementById('btn-close-detail-modal').addEventListener('click', closeBookDetailModal);
+        document.getElementById('btn-detail-edit-book').addEventListener('click', () => {
+          const book = state.books.find(b => b.id === state.detailBookId);
+          if (!book) return;
+          closeBookDetailModal();
+          openBookModal(book, { defaultLibrary: !!book.isLibrary });
+        });
+
+        document.getElementById('btn-toggle-log-form').addEventListener('click', () => {
+          setLogFormOpen(!state.logFormOpen);
+        });
+
+        document.querySelectorAll('.log-type-btn').forEach(btn => {
+          btn.addEventListener('click', () => setLogTypeSelection(btn.dataset.logType));
+        });
+
+        document.querySelectorAll('.log-sort-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.logSort = btn.dataset.logSort;
+            renderBookDetailModal();
+          });
+        });
+
+        document.querySelectorAll('.log-filter-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.logFilter = btn.dataset.logFilter;
+            renderBookDetailModal();
+          });
+        });
+
+        document.getElementById('btn-cancel-log-edit').addEventListener('click', () => {
+          resetLogForm();
+          setLogFormOpen(false);
+        });
+
+        document.getElementById('log-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const book = state.books.find(b => b.id === state.detailBookId);
+          if (!book) return;
+          if (!Array.isArray(book.logs)) book.logs = [];
+
+          const logId = document.getElementById('log-field-id').value;
+          const type = document.getElementById('log-field-type').value || 'memo';
+          const date = document.getElementById('log-field-date').value || getNowDateTimeLocal();
+          const rawStart = document.getElementById('log-field-page-start').value.trim();
+          const rawEnd = document.getElementById('log-field-page-end').value.trim();
+          const pageStart = rawStart !== '' ? Math.max(0, parseInt(rawStart, 10) || 0) : null;
+          const pageEnd = rawEnd !== '' ? Math.max(0, parseInt(rawEnd, 10) || 0) : null;
+          const text = document.getElementById('log-field-text').value.trim();
+          const syncPage = document.getElementById('log-field-sync-page').checked;
+
+          if (!text) return;
+
+          if (logId) {
+            const idx = book.logs.findIndex(l => l.id === logId);
+            if (idx >= 0) {
+              book.logs[idx] = { ...book.logs[idx], type, date, pageStart, pageEnd, text };
+            }
+          } else {
+            book.logs.push({
+              id: 'log-' + Date.now(),
+              type,
+              date,
+              pageStart,
+              pageEnd,
+              text,
+              createdAt: new Date().toISOString()
+            });
+          }
+
+          let toastMsg = logId ? '読書ログを更新しました' : '読書ログを追加しました';
+
+          if (syncPage) {
+            const targetPage = pageEnd !== null ? pageEnd : pageStart;
+            if (targetPage !== null) {
+              const clamped = Math.min(book.pages || targetPage, Math.max(0, targetPage));
+              book.currentPage = clamped;
+              if (book.pages > 0 && clamped >= book.pages && book.status !== 'read' && book.status !== 'sold') {
+                book.status = 'read';
+                toastMsg = '最終ページに到達！ステータスを読了に更新しました';
+              } else if (clamped > 0 && book.status === 'tsundoku') {
+                book.status = 'reading';
+              }
+            }
+          }
+
+          saveBooks();
+          resetLogForm();
+          setLogFormOpen(false);
+          renderAll();
+          renderBookDetailModal();
+          showToast(toastMsg);
+        });
+
+        document.getElementById('detail-timeline-list').addEventListener('click', (e) => {
+          const book = state.books.find(b => b.id === state.detailBookId);
+          if (!book || !Array.isArray(book.logs)) return;
+
+          const editBtn = e.target.closest('[data-edit-log]');
+          if (editBtn) {
+            const log = book.logs.find(l => l.id === editBtn.dataset.editLog);
+            if (!log) return;
+            document.getElementById('log-field-id').value = log.id;
+            document.getElementById('log-field-date').value = log.date || getNowDateTimeLocal();
+            document.getElementById('log-field-page-start').value = log.pageStart !== null ? log.pageStart : '';
+            document.getElementById('log-field-page-end').value = log.pageEnd !== null ? log.pageEnd : '';
+            document.getElementById('log-field-text').value = log.text || '';
+            document.getElementById('log-form-toggle-label').textContent = '読書ログを編集';
+            document.getElementById('btn-submit-log').textContent = 'ログを更新';
+            document.getElementById('btn-cancel-log-edit').classList.remove('hidden');
+            setLogTypeSelection(log.type || 'memo');
+            setLogFormOpen(true);
+            return;
+          }
+
+          const delBtn = e.target.closest('[data-delete-log]');
+          if (delBtn) {
+            book.logs = book.logs.filter(l => l.id !== delBtn.dataset.deleteLog);
+            saveBooks();
+            renderAll();
+            renderBookDetailModal();
+            showToast('読書ログを削除しました');
           }
         });
 
@@ -2255,7 +2804,7 @@
             : status === 'reading'
               ? Math.min(pages, parseInt(document.getElementById('field-current-page').value, 10) || 0)
               : 0;
-
+          const existingBook = id ? state.books.find(b => b.id === id) : null;
           const record = {
             id: id || 'book-' + Date.now(),
             title: document.getElementById('field-title').value.trim(),
@@ -2270,7 +2819,8 @@
             returned: isLibrary ? document.getElementById('field-returned').checked : false,
             status: status,
             currentPage: currentPage,
-            soldPrice: status === 'sold' ? Math.max(0, parseInt(document.getElementById('field-sold-price').value, 10) || 0) : 0
+            soldPrice: status === 'sold' ? Math.max(0, parseInt(document.getElementById('field-sold-price').value, 10) || 0) : 0,
+            logs: existingBook && Array.isArray(existingBook.logs) ? existingBook.logs : []
           };
 
           if (id) {
